@@ -1,0 +1,135 @@
+# Hand-written glossary (provenance: explanation_rule). Physics claims say "typically" where they vary.
+version: 1
+terms:
+  - id: solar-flare
+    term: Solar flare
+    short: "A sudden burst of light and X-rays from an active region on the Sun."
+    long: "Flares release energy stored in tangled magnetic fields. Their X-rays and light reach Earth in about eight minutes and can disturb the sunlit side of the upper atmosphere, which is why NOAA's R scale is based on flare X-ray brightness."
+    related: [flare-class, radio-blackout, x-ray-flux]
+    source_url: https://www.swpc.noaa.gov/phenomena/solar-flares-radio-blackouts
+  - id: flare-class
+    term: Flare class (A, B, C, M, X)
+    short: "A letter scale for flare X-ray brightness; each letter is ten times the one before."
+    long: "GOES satellites measure X-rays between 0.1 and 0.8 nm. A is the weakest, then B, C, M and X. The number after the letter is a multiplier, so M5 is five times M1. Helio derives the class from the measured flux using NOAA's thresholds."
+    related: [solar-flare, x-ray-flux, goes]
+    source_url: https://www.swpc.noaa.gov/products/goes-x-ray-flux
+  - id: x-ray-flux
+    term: X-ray flux
+    short: "How much X-ray energy from the Sun reaches a satellite each second, per square metre."
+    long: "Measured in watts per square metre (W/m²) by GOES. It rises sharply during a flare and is usually plotted on a logarithmic axis because it can change by a factor of a thousand or more."
+    related: [flare-class, goes]
+    source_url: https://www.swpc.noaa.gov/products/goes-x-ray-flux
+  - id: cme
+    term: Coronal mass ejection (CME)
+    short: "A huge cloud of magnetised gas thrown out from the Sun into space."
+    long: "CMEs typically take one to four days to reach Earth, if they are aimed our way at all. When one arrives, and its magnetic field points the right way, it can drive a geomagnetic storm."
+    related: [solar-wind, geomagnetic-storm, bz]
+    source_url: https://www.swpc.noaa.gov/phenomena/coronal-mass-ejections
+  - id: solar-wind
+    term: Solar wind
+    short: "The constant stream of charged particles flowing out from the Sun."
+    long: "It typically moves at 300 to 800 km/s and takes a few days to cross the distance to Earth. Speed, density and the direction of its magnetic field all influence how much energy reaches Earth's magnetosphere."
+    related: [imf, bz, magnetosphere]
+    source_url: https://www.swpc.noaa.gov/phenomena/solar-wind
+  - id: imf
+    term: Interplanetary magnetic field (IMF)
+    short: "The Sun's magnetic field, carried out into space by the solar wind."
+    long: "Its strength is measured in nanotesla (nT). Its north-south part, Bz, matters most for space weather at Earth."
+    related: [bz, solar-wind]
+    source_url: https://www.swpc.noaa.gov/products/real-time-solar-wind
+  - id: bz
+    term: Bz
+    short: "The north-south direction of the solar wind's magnetic field."
+    long: "When Bz points south (negative), it can link up with Earth's magnetic field and let energy in, which is when geomagnetic storms typically develop. When it points north, the magnetosphere is usually more closed off."
+    related: [imf, magnetosphere, geomagnetic-storm]
+    source_url: https://www.swpc.noaa.gov/products/real-time-solar-wind
+  - id: magnetosphere
+    term: Magnetosphere
+    short: "The bubble of Earth's magnetic field that shields us from most of the solar wind."
+    long: "It is squashed on the side facing the Sun and stretched into a long tail on the night side. It usually deflects the solar wind, but some energy can couple in when conditions allow."
+    related: [bz, geomagnetic-storm, aurora]
+    source_url: https://www.swpc.noaa.gov/phenomena/earths-magnetosphere
+  - id: geomagnetic-storm
+    term: Geomagnetic storm
+    short: "A major disturbance of Earth's magnetic field driven by the solar wind."
+    long: "Storms are usually triggered by CMEs or fast solar wind streams with a southward Bz. NOAA rates them from G1 (Minor) to G5 (Extreme) using the Kp index."
+    related: [kp-index, noaa-scales, cme]
+    source_url: https://www.swpc.noaa.gov/phenomena/geomagnetic-storms
+  - id: kp-index
+    term: Kp index
+    short: "A 0 to 9 number for how disturbed Earth's magnetic field was over three hours."
+    long: "It is built from magnetometers around the world. Kp 5 corresponds to G1 and Kp 9 to G5. Values below 4 are typically quiet to unsettled."
+    related: [geomagnetic-storm, noaa-scales]
+    source_url: https://www.swpc.noaa.gov/products/planetary-k-index
+  - id: aurora
+    term: Aurora
+    short: "Glowing light in the sky made when energetic particles hit the upper atmosphere."
+    long: "Aurora usually appears in rings around the magnetic poles called auroral ovals. During stronger geomagnetic storms the ovals can expand toward the equator, so aurora may be seen farther from the poles."
+    related: [auroral-oval, geomagnetic-storm]
+    source_url: https://www.swpc.noaa.gov/phenomena/aurora
+  - id: auroral-oval
+    term: Auroral oval
+    short: "The ring-shaped zone around each magnetic pole where aurora is most common."
+    long: "It typically sits at high latitudes and widens during geomagnetic storms."
+    related: [aurora]
+    source_url: https://www.swpc.noaa.gov/products/aurora-30-minute-forecast
+  - id: ionosphere
+    term: Ionosphere
+    short: "A layer of the upper atmosphere made electrically charged by sunlight."
+    long: "HF radio signals bounce off it, and GNSS signals pass through it. Flares and storms can change it, which is how they can affect radio and navigation."
+    related: [hf-radio, gnss]
+    source_url: https://www.swpc.noaa.gov/phenomena/ionosphere
+  - id: hf-radio
+    term: HF radio
+    short: "High-frequency radio (3 to 30 MHz) that travels long distances by bouncing off the ionosphere."
+    long: "Used by aviation, ships, emergency services and amateur radio operators. Flares can absorb these signals on the sunlit side of Earth."
+    related: [ionosphere, radio-blackout]
+    source_url: https://www.swpc.noaa.gov/impacts/hf-radio-communication
+  - id: gnss
+    term: GNSS
+    short: "Global navigation satellite systems, such as GPS, Galileo, GLONASS and BeiDou."
+    long: "Receivers work out position from satellite signals that pass through the ionosphere. A disturbed ionosphere can reduce accuracy, typically more at high and low latitudes."
+    related: [ionosphere]
+    source_url: https://www.swpc.noaa.gov/impacts/space-weather-and-gps-systems
+  - id: radio-blackout
+    term: Radio blackout
+    short: "Loss or weakening of HF radio caused by a solar flare."
+    long: "NOAA rates them from R1 to R5 based on flare X-ray brightness. They mostly affect the side of Earth facing the Sun and typically last minutes to hours."
+    related: [solar-flare, hf-radio, noaa-scales]
+    source_url: https://www.swpc.noaa.gov/phenomena/solar-flares-radio-blackouts
+  - id: solar-radiation-storm
+    term: Solar radiation storm
+    short: "A rise in energetic protons from the Sun near Earth."
+    long: "NOAA rates them from S1 to S5 using the flux of protons with 10 MeV or more. They matter most for satellites, polar radio and spaceflight."
+    related: [proton-flux, noaa-scales]
+    source_url: https://www.swpc.noaa.gov/phenomena/solar-radiation-storm
+  - id: proton-flux
+    term: Proton flux (pfu)
+    short: "How many energetic protons pass through an area each second, in particle flux units."
+    long: "One pfu is one particle per square centimetre per second per steradian. NOAA's S1 threshold is 10 pfu at 10 MeV or more."
+    related: [solar-radiation-storm]
+    source_url: https://www.swpc.noaa.gov/products/goes-proton-flux
+  - id: noaa-scales
+    term: NOAA space weather scales
+    short: "NOAA's 1 to 5 ratings for radio blackouts (R), radiation storms (S) and geomagnetic storms (G)."
+    long: "Each scale runs from 1 (Minor) to 5 (Extreme). Helio shows NOAA's own current and predicted levels and does not recompute them."
+    related: [radio-blackout, solar-radiation-storm, geomagnetic-storm]
+    source_url: https://www.swpc.noaa.gov/noaa-scales-explanation
+  - id: goes
+    term: GOES
+    short: "NOAA's geostationary weather satellites, which also carry X-ray and particle sensors."
+    long: "Their X-ray sensors provide the flare measurements behind the R scale, and their particle sensors the proton measurements behind the S scale."
+    related: [x-ray-flux, proton-flux]
+    source_url: https://www.swpc.noaa.gov/products/goes-x-ray-flux
+  - id: l1
+    term: L1 point
+    short: "A spot about 1.5 million km toward the Sun where spacecraft watch the solar wind."
+    long: "Spacecraft there, such as DSCOVR, ACE and SWFO-L1, see solar wind changes typically 15 to 60 minutes before they reach Earth."
+    related: [solar-wind]
+    source_url: https://www.swpc.noaa.gov/products/real-time-solar-wind
+  - id: active-region
+    term: Active region
+    short: "An area of strong, tangled magnetic field on the Sun, often seen as sunspots."
+    long: "Most large flares and many CMEs come from active regions, which NOAA numbers (for example AR 3664)."
+    related: [solar-flare, cme]
+    source_url: https://www.swpc.noaa.gov/products/solar-region-summary

@@ -1,0 +1,178 @@
+# Impact library. Hand-written plain-language text (provenance: explanation_rule).
+# Paraphrased and hedged from NOAA's published scale descriptions; every entry names its source.
+# Every string here is listed in REVIEW.md and must be checked against the NOAA pages before a demo.
+# Rules: use "may", "can", "has been associated with". Never "will". Never claim outages or health effects.
+
+version: 1
+standing_note: "Effects depend on location, time and equipment. This tool does not predict outages."
+
+sources:
+  scales: https://www.swpc.noaa.gov/noaa-scales-explanation
+  r: https://www.swpc.noaa.gov/phenomena/solar-flares-radio-blackouts
+  s: https://www.swpc.noaa.gov/phenomena/solar-radiation-storm
+  g: https://www.swpc.noaa.gov/phenomena/geomagnetic-storms
+  gnss: https://www.swpc.noaa.gov/impacts/space-weather-and-gps-systems
+  hf: https://www.swpc.noaa.gov/impacts/hf-radio-communication
+  sat: https://www.swpc.noaa.gov/impacts/satellite-drag
+  power: https://www.swpc.noaa.gov/impacts/electric-power-transmission
+  aurora: https://www.swpc.noaa.gov/phenomena/aurora
+
+systems:
+  hf_radio: HF radio
+  gnss: GPS / GNSS accuracy
+  satellites: Satellites
+  power: Power grids
+  aurora: Aurora visibility
+  radiation_environment: Radiation environment
+
+radiation_disclaimer: "Health effects are not assessed by this tool."
+
+scales:
+  R:
+    name: Radio blackouts
+    measures: "Peak X-ray brightness of a solar flare, measured by GOES satellites."
+    levels:
+      0:
+        meaning: "No radio blackout level. Flare X-ray output is below the M1 threshold."
+        summary: "NOAA reports no radio blackout level right now. Solar flare X-rays are below the level NOAA uses for its R scale."
+        impacts:
+          hf_radio: { text: "No R-scale level in effect. Flare-related HF radio effects are typically not expected at this level.", src: r }
+          gnss: { text: "No R-scale level in effect. Flare-related navigation signal effects are typically not expected at this level.", src: r }
+      1:
+        meaning: "Minor: an M1-class flare or stronger."
+        summary: "NOAA reports an R1 (Minor) radio blackout, linked to an M-class solar flare."
+        impacts:
+          hf_radio: { text: "Weak or minor degradation of HF radio on the sunlit side of Earth is possible, with occasional loss of contact.", src: r }
+          gnss: { text: "Low-frequency navigation signals may be degraded for brief intervals.", src: r }
+      2:
+        meaning: "Moderate: an M5-class flare or stronger."
+        summary: "NOAA reports an R2 (Moderate) radio blackout, linked to a strong M-class solar flare."
+        impacts:
+          hf_radio: { text: "Limited HF radio blackout on the sunlit side is possible, with loss of contact for tens of minutes.", src: r }
+          gnss: { text: "Low-frequency navigation signals may be degraded for tens of minutes.", src: r }
+      3:
+        meaning: "Strong: an X1-class flare or stronger."
+        summary: "NOAA reports an R3 (Strong) radio blackout, linked to an X-class solar flare."
+        impacts:
+          hf_radio: { text: "Wide-area HF radio blackout on the sunlit side is possible, with loss of contact for about an hour.", src: r }
+          gnss: { text: "Low-frequency navigation signals may be degraded for about an hour.", src: r }
+      4:
+        meaning: "Severe: an X10-class flare or stronger."
+        summary: "NOAA reports an R4 (Severe) radio blackout, linked to a very strong X-class solar flare."
+        impacts:
+          hf_radio: { text: "HF radio blackout across most of the sunlit side is possible for one to two hours.", src: r }
+          gnss: { text: "Low-frequency navigation signals may be lost for one to two hours, and minor satellite navigation disruptions are possible on the sunlit side.", src: r }
+      5:
+        meaning: "Extreme: an X20-class flare or stronger."
+        summary: "NOAA reports an R5 (Extreme) radio blackout, linked to an exceptionally strong X-class solar flare."
+        impacts:
+          hf_radio: { text: "Complete HF radio blackout on the entire sunlit side is possible for a number of hours.", src: r }
+          gnss: { text: "Low-frequency navigation signals may be lost for many hours on the sunlit side, and satellite navigation position errors can increase.", src: r }
+
+  S:
+    name: Solar radiation storms
+    measures: "Flux of energetic protons (10 MeV and above) measured by GOES satellites, in pfu."
+    levels:
+      0:
+        meaning: "No solar radiation storm level. Proton flux is below 10 pfu."
+        summary: "NOAA reports no solar radiation storm level right now."
+        impacts:
+          hf_radio: { text: "No S-scale level in effect. Proton-related polar HF effects are typically not expected at this level.", src: s }
+          gnss: { text: "No S-scale level in effect.", src: s }
+          satellites: { text: "No S-scale level in effect. Proton-related satellite effects are typically not expected at this level.", src: s }
+          radiation_environment: { text: "No S-scale level in effect. Health effects are not assessed by this tool.", src: s }
+      1:
+        meaning: "Minor: 10 pfu or more."
+        summary: "NOAA reports an S1 (Minor) solar radiation storm."
+        impacts:
+          hf_radio: { text: "Minor effects on HF radio in polar regions are possible.", src: s }
+          satellites: { text: "NOAA's scale lists no notable satellite effects at this level.", src: s }
+          radiation_environment: { text: "NOAA's scale lists no notable biological effects at this level. Health effects are not assessed by this tool.", src: s }
+      2:
+        meaning: "Moderate: 100 pfu or more."
+        summary: "NOAA reports an S2 (Moderate) solar radiation storm."
+        impacts:
+          hf_radio: { text: "Small effects on HF radio propagation through polar regions are possible.", src: s }
+          gnss: { text: "Navigation at polar cap locations may be affected.", src: s }
+          satellites: { text: "Infrequent single-event upsets in satellite electronics are possible.", src: s }
+          radiation_environment: { text: "NOAA notes elevated radiation exposure is possible on high-flying aircraft at high latitudes. Health effects are not assessed by this tool.", src: s }
+      3:
+        meaning: "Strong: 1,000 pfu or more."
+        summary: "NOAA reports an S3 (Strong) solar radiation storm."
+        impacts:
+          hf_radio: { text: "Degraded HF radio propagation through polar regions is possible.", src: s }
+          gnss: { text: "Navigation position errors are possible, especially at high latitudes.", src: s }
+          satellites: { text: "Single-event upsets, noise in imaging systems and slight loss of solar panel efficiency are possible.", src: s }
+          radiation_environment: { text: "NOAA notes elevated radiation exposure is possible for astronauts and for high-latitude flights. Health effects are not assessed by this tool.", src: s }
+      4:
+        meaning: "Severe: 10,000 pfu or more."
+        summary: "NOAA reports an S4 (Severe) solar radiation storm."
+        impacts:
+          hf_radio: { text: "HF radio through polar regions may be blacked out for days.", src: s }
+          gnss: { text: "Navigation position errors over several days are possible.", src: s }
+          satellites: { text: "Memory device problems, noise in imaging, star-tracker problems and reduced solar panel efficiency are possible.", src: s }
+          radiation_environment: { text: "NOAA notes elevated radiation exposure is possible for astronauts and for high-latitude flights. Health effects are not assessed by this tool.", src: s }
+      5:
+        meaning: "Extreme: 100,000 pfu or more."
+        summary: "NOAA reports an S5 (Extreme) solar radiation storm."
+        impacts:
+          hf_radio: { text: "Complete HF blackout in polar regions is possible.", src: s }
+          gnss: { text: "Position errors can make some navigation operations very difficult.", src: s }
+          satellites: { text: "Satellites may be rendered useless, with memory upsets, imaging noise and permanent solar panel damage possible.", src: s }
+          radiation_environment: { text: "NOAA notes high radiation exposure is possible for astronauts and for high-latitude flights. Health effects are not assessed by this tool.", src: s }
+
+  G:
+    name: Geomagnetic storms
+    measures: "Disturbance of Earth's magnetic field, measured by the planetary Kp index (0 to 9)."
+    levels:
+      0:
+        meaning: "No geomagnetic storm level. Kp is below 5."
+        summary: "NOAA reports no geomagnetic storm level right now. Earth's magnetic field is relatively quiet."
+        impacts:
+          hf_radio: { text: "No G-scale level in effect. Storm-related HF radio effects are typically not expected.", src: g }
+          gnss: { text: "No G-scale level in effect. Storm-related GNSS accuracy effects are typically not expected.", src: g }
+          satellites: { text: "No G-scale level in effect.", src: g }
+          power: { text: "No G-scale level in effect. Storm-related grid effects are typically not expected.", src: g }
+          aurora: { text: "Aurora is typically confined to high-latitude regions near the poles.", src: aurora }
+      1:
+        meaning: "Minor: Kp 5."
+        summary: "NOAA reports G1 (Minor) geomagnetic storm conditions."
+        impacts:
+          power: { text: "Weak power grid fluctuations can occur.", src: g }
+          satellites: { text: "Minor impact on satellite operations is possible.", src: g }
+          aurora: { text: "Aurora is commonly visible at high latitudes, for example northern Michigan and Maine in the US.", src: g }
+      2:
+        meaning: "Moderate: Kp 6."
+        summary: "NOAA reports G2 (Moderate) geomagnetic storm conditions."
+        impacts:
+          power: { text: "High-latitude power systems may experience voltage alarms; long-duration storms have been associated with transformer damage.", src: g }
+          satellites: { text: "Spacecraft orientation corrections may be required, and changes in drag can affect orbit predictions.", src: g }
+          hf_radio: { text: "HF radio propagation can fade at higher latitudes.", src: g }
+          aurora: { text: "Aurora has been seen as far from the poles as New York and Idaho in the US.", src: g }
+      3:
+        meaning: "Strong: Kp 7."
+        summary: "NOAA reports G3 (Strong) geomagnetic storm conditions."
+        impacts:
+          power: { text: "Voltage corrections may be required, and false alarms can be triggered on some protection devices.", src: g }
+          satellites: { text: "Surface charging and increased drag on low-Earth-orbit satellites are possible, and orientation corrections may be needed.", src: g }
+          gnss: { text: "Intermittent satellite navigation and low-frequency radio navigation problems may occur.", src: g }
+          hf_radio: { text: "HF radio may be intermittent.", src: g }
+          aurora: { text: "Aurora has been seen as far from the poles as Illinois and Oregon in the US.", src: g }
+      4:
+        meaning: "Severe: Kp 8, including 9-."
+        summary: "NOAA reports G4 (Severe) geomagnetic storm conditions."
+        impacts:
+          power: { text: "Widespread voltage control problems are possible, and some protective systems may trip key assets from the grid by mistake.", src: g }
+          satellites: { text: "Surface charging and tracking problems are possible, and orientation corrections may be needed.", src: g }
+          gnss: { text: "Satellite navigation can be degraded for hours, and low-frequency radio navigation can be disrupted.", src: g }
+          hf_radio: { text: "HF radio propagation can be sporadic.", src: g }
+          aurora: { text: "Aurora has been seen as far from the poles as Alabama and northern California in the US.", src: g }
+      5:
+        meaning: "Extreme: Kp 9."
+        summary: "NOAA reports G5 (Extreme) geomagnetic storm conditions, the highest level on its scale."
+        impacts:
+          power: { text: "Widespread voltage control and protective system problems can occur, and some grid systems have been associated with collapse or blackouts in past extreme storms.", src: g }
+          satellites: { text: "Extensive surface charging and problems with orientation, uplink, downlink and tracking are possible.", src: g }
+          gnss: { text: "Satellite navigation can be degraded for days, and low-frequency radio navigation can be lost for hours.", src: g }
+          hf_radio: { text: "HF radio propagation may be impossible in many areas for one to two days.", src: g }
+          aurora: { text: "Aurora has been seen as far from the poles as Florida and southern Texas in the US.", src: g }

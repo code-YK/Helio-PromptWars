@@ -44,3 +44,16 @@ The SWPC FTP host (`ftp.swpc.noaa.gov`) timed out from here; NCEI mirrors the sa
 ### Tooling
 - `uv` wasn't installed; I installed it with pip. Backend pins Python 3.12 through `.python-version` (uv downloads it). The system Python is 3.13.
 - No `ffmpeg`, and no Bisect recording in `docs/reference/`, so the written description is the only reference.
+
+## Phase 1 — backend core
+
+- **Provenance of NOAA scale levels.** Current and past-24 h levels from `noaa-scales.json` are tagged `observed` (NOAA's own statement of current conditions). Predicted days are `official_forecast`. Watches and warnings are `official_forecast`; alerts and summaries are `observed`.
+- **Levels are never recomputed.** Alert levels come from the message's `NOAA Scale:` line (or `Category Gn` in a watch headline). A K-index alert with no scale line (e.g. K04) gets no level. If `noaa-scales.json` is broken, the scale tiles quote the most recent NOAA alert of each scale instead, labelled with that message as the source.
+- **Kp → G (derived, chart colour only).** NOAA's own forecast tables label 4.67 (5-) as G1 and 8.67 (9-) as G5, so Kp is quantised to thirds and a value within one third of the next integer counts. Tests use the exact pairs from the archived 2024-05-11 forecast.
+- **Flare class (derived)** truncates rather than rounds, so 9.96e-6 is C9.9 and never jumps to "C10.0" or M1.0.
+- **Live failure handling.** Each product has its own TTL (60 s–30 min) and keeps its last good payload on failure. A product is stale after max(3×TTL, 10 min). If a core product (alerts, scales, Kp) has *never* loaded, the whole response switches to the saved sample and says so (`feed_down: true`, mode label "Sample data") rather than mixing sources.
+- **First request** waits (≤15 s) only for the light core products; the 4.5 MB X-ray week loads in the background and the chart fills in once it arrives.
+- **Card isolation.** `services._guard` wraps each card; a failure appears in `errors[]` and only that card degrades (tested by corrupting two products).
+- **Downsampling.** Chart series are bucketed to ≤480 points: max for X-ray (keeps flare peaks), min for Bz (keeps southward dips), mean for wind.
+- **Impact matrix** is systems × scales for the current R/S/G levels. Cells where a scale doesn't typically touch a system are null ("not typically affected by this scale"), so quiet conditions read as quiet.
+- **Wind in demo mode** is labelled "NASA OMNI solar wind (archived)" as its source.

@@ -1,0 +1,93 @@
+# Hand-written quiz bank. Correct answers live here and are never produced by a model.
+version: 1
+questions:
+  - id: q-light-time
+    question: "About how long does light from the Sun take to reach Earth?"
+    options: ["About 8 seconds", "About 8 minutes", "About 8 hours", "About 8 days"]
+    answer: 1
+    explanation: "The Sun is about 150 million km away, so light takes about 8 minutes 20 seconds on average. Flare X-rays travel at the same speed."
+    glossary: [solar-flare]
+  - id: q-cme-time
+    question: "How long does a CME typically take to travel from the Sun to Earth?"
+    options: ["A few seconds", "About 8 minutes", "About one to four days", "About a year"]
+    answer: 2
+    explanation: "CMEs are much slower than light. Most take one to four days, and the fastest have arrived in under a day."
+    glossary: [cme]
+  - id: q-flare-letters
+    question: "Which flare class is the strongest?"
+    options: ["A", "C", "M", "X"]
+    answer: 3
+    explanation: "The order is A, B, C, M, X, and each letter is ten times brighter in X-rays than the one before."
+    glossary: [flare-class]
+  - id: q-flare-factor
+    question: "An M1 flare is how many times brighter in X-rays than a C1 flare?"
+    options: ["2 times", "5 times", "10 times", "100 times"]
+    answer: 2
+    explanation: "Each letter step is a factor of ten in X-ray flux."
+    glossary: [flare-class, x-ray-flux]
+  - id: q-r-scale
+    question: "NOAA's R scale (radio blackouts) is based on what measurement?"
+    options: ["Solar wind speed", "Flare X-ray brightness", "Number of sunspots", "Proton flux"]
+    answer: 1
+    explanation: "R levels come from peak X-ray flux measured by GOES. R1 starts at M1 and R3 at X1."
+    glossary: [radio-blackout, noaa-scales]
+  - id: q-kp-g1
+    question: "Which Kp value corresponds to a G1 (Minor) geomagnetic storm?"
+    options: ["Kp 1", "Kp 3", "Kp 5", "Kp 9"]
+    answer: 2
+    explanation: "NOAA's G scale runs from G1 at Kp 5 up to G5 at Kp 9."
+    glossary: [kp-index, geomagnetic-storm]
+  - id: q-bz
+    question: "Which solar wind condition typically lets more energy into Earth's magnetosphere?"
+    options: ["Bz pointing north", "Bz pointing south", "Very low wind speed", "No magnetic field at all"]
+    answer: 1
+    explanation: "A southward (negative) Bz can connect with Earth's field and let energy in. That's typically when geomagnetic storms develop."
+    glossary: [bz, magnetosphere]
+  - id: q-aurora
+    question: "During a strong geomagnetic storm, what typically happens to the auroral ovals?"
+    options: ["They shrink toward the poles", "They expand toward the equator", "They disappear", "They move to the Sun"]
+    answer: 1
+    explanation: "Stronger storms push the ovals toward lower latitudes, so aurora may be visible farther from the poles."
+    glossary: [aurora, auroral-oval]
+  - id: q-hf
+    question: "Why can a solar flare affect HF radio?"
+    options: ["It changes the ionosphere on the sunlit side", "It switches radios off directly", "It blocks the Moon", "It cools the atmosphere"]
+    answer: 0
+    explanation: "Flare X-rays change the lower ionosphere on the sunlit side, which can absorb HF signals that normally bounce off higher layers."
+    glossary: [hf-radio, ionosphere]
+  - id: q-s-scale
+    question: "NOAA's S scale (solar radiation storms) is based on what measurement?"
+    options: ["X-ray flux", "Kp index", "Energetic proton flux", "Sunspot area"]
+    answer: 2
+    explanation: "S levels use the flux of protons with 10 MeV or more. S1 starts at 10 pfu."
+    glossary: [solar-radiation-storm, proton-flux]
+  - id: q-l1
+    question: "Spacecraft at the L1 point give how much warning of solar wind changes, typically?"
+    options: ["About 15 to 60 minutes", "About a week", "No warning at all", "About a month"]
+    answer: 0
+    explanation: "L1 is about 1.5 million km sunward of Earth, so the solar wind typically passes it 15 to 60 minutes before arriving."
+    glossary: [l1, solar-wind]
+  - id: q-gnss
+    question: "How can space weather affect GPS and other GNSS?"
+    options: ["By moving the satellites out of orbit instantly", "By disturbing the ionosphere the signals pass through", "By changing the time zones", "It cannot affect them in any way"]
+    answer: 1
+    explanation: "A disturbed ionosphere can delay and scramble signals, which can reduce position accuracy. Effects depend on location and equipment."
+    glossary: [gnss, ionosphere]
+  - id: q-quiet
+    question: "Kp 2 most likely means..."
+    options: ["Quiet geomagnetic conditions", "A G3 storm", "An X-class flare", "A radiation storm"]
+    answer: 0
+    explanation: "Kp below 4 is typically quiet to unsettled. Most days look like this."
+    glossary: [kp-index]
+  - id: q-scale-top
+    question: "On NOAA's scales, what does level 5 mean?"
+    options: ["Minor", "Moderate", "Severe", "Extreme"]
+    answer: 3
+    explanation: "Levels are 1 Minor, 2 Moderate, 3 Strong, 4 Severe and 5 Extreme."
+    glossary: [noaa-scales]
+  - id: q-may-2024
+    question: "In May 2024, NOAA reported its first G5 (Extreme) geomagnetic storm since which year?"
+    options: ["1989", "2003", "2015", "2022"]
+    answer: 1
+    explanation: "The G5 conditions on 10 May 2024 were the first since the October 2003 'Halloween storms'."
+    glossary: [geomagnetic-storm]

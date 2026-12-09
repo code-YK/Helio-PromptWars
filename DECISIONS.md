@@ -124,3 +124,24 @@ The SWPC FTP host (`ftp.swpc.noaa.gov`) timed out from here; NCEI mirrors the sa
   - Minimum R/S/G levels are stored in `localStorage` ("Off" by default).
   - While the tab is open, a toast (and optionally a browser notification, after permission) fires when NOAA's current level reaches the minimum and is higher than the last one announced this session (per data mode).
   - Wording is fixed and neutral: "NOAA reports G2 (Moderate) geomagnetic storm conditions." Outside live mode it is prefixed with the mode label, so demo data never looks live.
+
+## Phase 7 — hardening
+
+- **Playwright smoke suite** (`frontend/e2e`, desktop + mobile): intro skip by key and click and once-per-session; theme toggle persistence; mode toggle to clearly labelled demo data; chart window switch and table view; Ask refusing "will my GPS fail tomorrow?"; reduced-motion path (no intro, all five Learn steps visible); footer disclaimer and provenance legend. The config starts the API with `HELIO_OFFLINE=true`, so tests never depend on NOAA.
+- **Bugs the tests found:** the status chip rendered twice (desktop and compact copies), so it is now one responsive element. A key pressed before hydration couldn't skip the intro; the cover now marks itself ready, and the intro still ends on its own regardless.
+- **Accessibility to 100:**
+  - `--faint` raised to ≥4.5:1 on every surface in both themes.
+  - Tap targets padded to ≥24 px.
+  - The hero is no longer faded in under the intro. As in the brief, the reveal uncovers an already-laid-out hero, so text is never hidden or mid-fade.
+- **Performance, what was done:**
+  - GSAP and Lenis load on demand (`loadGsap()`); scroll-triggered animations initialise when the browser is idle.
+  - The hero canvas holds its loop until the reveal.
+  - Below-the-fold sections hydrate in their own Suspense boundaries.
+  - `content-visibility: auto` on the glossary and footer. Not on Impacts: there it made axe sample the wrong background and report a false contrast failure.
+  - The intro's reveal ring is an SVG circle (its radius attribute changes), not a moved/resized div, which had caused CLS 0.39.
+- **Performance, results (production build):** desktop home 100; classroom (mobile) 97; mobile home 81–88 across runs (simulated slow 4G with 4× CPU: LCP 3.4–3.9 s simulated vs ≈0.4 s observed, CLS 0, TBT ≈150–330 ms). The remaining gap is hydration of a long single page plus the intro. Next levers, not done: convert static sections to server components, and replace GSAP in the intro with the Web Animations API so the first visit loads no animation library.
+- **Rate limiting fixed for the proxy.** Behind the Next rewrite every request arrives from loopback, so all visitors shared one bucket (Lighthouse hit 429s). The key is now the address the proxy appended (the *last* `X-Forwarded-For` entry), and only when the direct peer is loopback; visitor-supplied entries are ignored. The default explanation moved to `GET /api/explain` (rule text, never a model, not limited).
+- **Real bug:** pydantic-settings doesn't export `.env` to `os.environ`, so a `GOOGLE_API_KEY` in `.env` was invisible to the provider SDK. `config.py` now loads `.env` into the environment (existing variables win).
+- **Copy fix:** the demo banner said "archived NOAA measurements", but the demo solar wind is NASA OMNI. It now says "NOAA (and NASA solar wind)".
+- **REVIEW.md is generated** by `backend/scripts/make_review.py` from the same YAML the API serves, plus the fixed UI and code strings: 182 checklist items.
+- **Docker:** Dockerfiles and `docker-compose.yml` are provided but were not run (Docker isn't installed in this environment).

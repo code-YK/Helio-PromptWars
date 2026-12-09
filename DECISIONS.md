@@ -113,3 +113,14 @@ The SWPC FTP host (`ftp.swpc.noaa.gov`) timed out from here; NCEI mirrors the sa
 - **Hindi without AI** falls back to the reviewed English text with a one-line note. Hand-written Hindi impact text would need a fluent reviewer; the Hindi banned-phrase list is in REVIEW.md for the same reason.
 - `/api/explain` and `/api/chat` are rate-limited (`HELIO_RATE_LIMIT_AI`, default 10/min per IP). LangSmith tracing is forced off unless explicitly enabled.
 - **Not exercised here:** a real Gemini call (no key in this environment). The AI path is proven with LangChain's `GenericFakeChatModel` through the same factory registry: success, cache hit, JSON retry, validator rejection, timeout and provider error.
+
+## Phase 6 — classroom, quiz, notifications
+
+- **Shared `Shell`** (server component) holds the cached status and glossary fetches, providers, nav, footer, Ask and the notifier, so `/classroom` behaves exactly like `/`. The intro only plays on `/`.
+- **Bz now drawn on the canvas.** With southward Bz there is a reconnection mark at the magnetopause nose and aurora-coloured energy paths to both poles, scaled by how far south Bz points. It also appears in the hero during live southward-Bz periods.
+- **Classroom diagram** reuses the hero canvas with two sliders (speed 250–950 km/s, Bz −50…+50 nT) and four presets, including "Like 10–11 May 2024" (≈750 km/s, Bz −45 nT, from the demo archive). Sliders feed the canvas a qualitative activity knob for aurora size; it is never shown as a Kp number. The read-out is hand-written conditional text, and the frame carries a permanent "Illustration, not a forecast" tag.
+- **Quiz:** 5 random questions from the 15-question bank. Answers and explanations come only from the bank, with glossary links per question; focus moves to each new question; the score screen offers a new set. No LLM rewording of stems (stretch item skipped: little value, more risk).
+- **Notifications:**
+  - Minimum R/S/G levels are stored in `localStorage` ("Off" by default).
+  - While the tab is open, a toast (and optionally a browser notification, after permission) fires when NOAA's current level reaches the minimum and is higher than the last one announced this session (per data mode).
+  - Wording is fixed and neutral: "NOAA reports G2 (Moderate) geomagnetic storm conditions." Outside live mode it is prefixed with the mode label, so demo data never looks live.

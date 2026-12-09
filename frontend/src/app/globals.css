@@ -423,3 +423,37 @@ html.intro-pending .intro-cover {
     display: none;
   }
 }
+
+/* range slider: hairline track, solid square thumb */
+@layer components {
+  .helio-range {
+    appearance: none;
+    height: 24px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .helio-range::-webkit-slider-runnable-track {
+    height: 1px;
+    background: var(--line-strong);
+  }
+  .helio-range::-moz-range-track {
+    height: 1px;
+    background: var(--line-strong);
+  }
+  .helio-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -7.5px;
+    border-radius: 9999px;
+    background: var(--solar);
+    border: 2px solid var(--ink);
+  }
+  .helio-range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: var(--solar);
+    border: 2px solid var(--ink);
+  }
+}

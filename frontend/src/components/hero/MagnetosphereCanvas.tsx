@@ -239,6 +239,41 @@ export default function MagnetosphereCanvas({ speed, density, kp, bz, flareLette
       }
     };
 
+    // Southward Bz: reconnection at the nose and energy flowing down toward the poles (qualitative)
+    const drawCoupling = (s: number, r0: number) => {
+      const k = clamp(-cur.bz / 12, 0, 1);
+      if (k < 0.05) return;
+      const nx = ex - r0 * s;
+      ctx.strokeStyle = withAlpha(pal.aurora, 0.35 + 0.55 * k);
+      ctx.lineWidth = 1;
+      const m = 5 + 3 * k;
+      ctx.beginPath();
+      ctx.moveTo(nx - m, ey - m);
+      ctx.lineTo(nx + m, ey + m);
+      ctx.moveTo(nx + m, ey - m);
+      ctx.lineTo(nx - m, ey + m);
+      ctx.stroke();
+      // energy paths from the nose over the poles, with packets moving along them
+      for (const lat of [-1, 1]) {
+        const x0 = nx, y0 = ey + lat * 8;
+        const x1 = ex - r0 * s * 0.5, y1 = ey + lat * r0 * s * 0.75;
+        const x2 = ex, y2 = ey + lat * Re * 0.85;
+        ctx.globalAlpha = 0.25 + 0.6 * k;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.quadraticCurveTo(x1, y1, x2, y2);
+        ctx.stroke();
+        for (let j = 0; j < 3; j++) {
+          const u = (t * (0.35 + 0.4 * k) + j / 3) % 1;
+          const bx = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * x1 + u * u * x2;
+          const by = (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * y1 + u * u * y2;
+          ctx.fillStyle = pal.aurora;
+          ctx.fillRect(bx - 1.5, by - 1.5, 3, 3);
+        }
+        ctx.globalAlpha = 1;
+      }
+    };
+
     const drawEarth = () => {
       // aurora ovals: width and glow follow Kp
       const k = cur.kp / 9;
@@ -369,6 +404,7 @@ export default function MagnetosphereCanvas({ speed, density, kp, bz, flareLette
       drawBoundaries(s, r0);
       drawField(s, r0);
       stepParticles(dt, s, r0);
+      drawCoupling(s, r0);
       drawEarth();
       drawLabels(s, r0);
     };

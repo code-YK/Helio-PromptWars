@@ -2,6 +2,7 @@
 
 import { useData } from "@/components/DataProvider";
 import { Term } from "@/components/glossary/Glossary";
+import { NotifyPrefs } from "@/components/notify/NotifyPrefs";
 import { Counter } from "@/components/ui/Counter";
 import { DataStateBanner } from "@/components/ui/DataStateBanner";
 import { LevelChip, SCALE_NAME, sevColor } from "@/components/ui/Level";
@@ -243,6 +244,7 @@ export function LiveSection() {
             </div>
           </div>
         </div>
+        <NotifyPrefs />
       </div>
     </section>
   );

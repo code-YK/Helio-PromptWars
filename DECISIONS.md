@@ -57,3 +57,17 @@ The SWPC FTP host (`ftp.swpc.noaa.gov`) timed out from here; NCEI mirrors the sa
 - **Downsampling.** Chart series are bucketed to ≤480 points: max for X-ray (keeps flare peaks), min for Bz (keeps southward dips), mean for wind.
 - **Impact matrix** is systems × scales for the current R/S/G levels. Cells where a scale doesn't typically touch a system are null ("not typically affected by this scale"), so quiet conditions read as quiet.
 - **Wind in demo mode** is labelled "NASA OMNI solar wind (archived)" as its source.
+
+## Phase 2 — shell, design system, intro, hero
+
+- **Next.js 16.5 with Cache Components.** The initial `/api/status` is fetched in a `'use cache'` function with `cacheLife('minutes')`, so `/` is prerendered and revalidates every minute; the client polls every 60 s while the tab is visible.
+- **Same-origin API.** `next.config.ts` rewrites `/api/*` to FastAPI (`HELIO_API_BASE`, server-only). The browser never sees the backend URL or any key.
+- **Type:** Instrument Sans (400/500) for display and body, JetBrains Mono for every number, time and code. Display tracking −0.045em, line-height 0.9, fluid sizes. The headline is sized so each of its two lines fits on one line from 390 px up.
+- **Palette** exactly as briefed. Light theme darkens the accents (solar `#B83A0B`, aurora `#0A7255`, muted `#4F5868`) to keep AA on paper. NOAA severity has its own ramp (straw → amber → vermilion → crimson → magenta), separate from the brand solar colour and always printed with its level label.
+- **Provenance badges** use a glyph *and* a word (filled circle = observed, ringed dot = NOAA forecast, diamond = derived, square = plain language, asterisk = AI), so colour is never the only cue. The legend lives in the footer.
+- **CSS layers.** Custom rules sit in `@layer base`/`@layer components` so Tailwind utilities win. An unlayered `* { border-radius: 0 }` had been turning every round dot square.
+- **Intro gating without hiding SSR content.** An inline head script adds `html.intro-pending` only if JS runs, the intro hasn't played this session and motion is allowed, with a 7 s safety timeout. With JS off, nothing is ever hidden. The hero's entrance animation runs only after the intro, so returning visitors see no flash.
+- **Intro reveal** is a CSS mask (`radial-gradient` with an animated radius) centred on the measured period position, plus a 1 px solar ring that tracks the edge. Measurement waits for `document.fonts.ready`.
+- **Magnetosphere canvas.** Shue-style magnetopause and bow shock, with the standoff from solar wind dynamic pressure (`∝ (n v²)^-1/6`) nudged by Kp. Dipole L-shells use a smooth-min squeeze on the dayside and are stretched on the night side; open polar lines feed the tail. Particles slide along the magnetopause and slow in the magnetosheath. Live values ease toward their targets (no jumps). DPR is capped at 1.75; the loop pauses offscreen and when the tab is hidden; reduced motion draws one settled static frame. On-canvas labels (bow shock, magnetopause, aurora, Earth, Sun) make it read as a figure, not decoration.
+- **Hero ledger.** A single quiet line under the CTA shows NOAA's current R/S/G levels; in quiet conditions it reads "R0 Radio · none" in aurora green rather than looking alarming.
+- **Mode switching** lives in the status chip: it's a button that opens a Live / Sample / Demo radio menu. Mode and theme are `useSyncExternalStore` stores (URL `?mode=` > saved choice > live).

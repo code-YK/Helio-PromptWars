@@ -1,0 +1,362 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ tokens */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #070b14;
+  --panel: #0d1424;
+  --panel-2: #111a2e;
+  --text: #ece6d8;
+  --muted: #8f9bae;
+  --faint: #5d6880;
+  --line: rgb(236 230 216 / 0.14);
+  --line-strong: rgb(236 230 216 / 0.28);
+  --solar: #ff5b1f;
+  --solar-soft: rgb(255 91 31 / 0.14);
+  --aurora: #3ee8b5;
+  --aurora-soft: rgb(62 232 181 / 0.12);
+  --cta-bg: #ece6d8;
+  --cta-text: #070b14;
+
+  /* NOAA severity ramp: semantic, separate from brand accents, always paired with a text label */
+  --sev-0: #8f9bae;
+  --sev-1: #e9d27a;
+  --sev-2: #f2a950;
+  --sev-3: #f2703f;
+  --sev-4: #e5484d;
+  --sev-5: #e05aa8;
+
+  /* provenance */
+  --prov-observed: #ece6d8;
+  --prov-forecast: #9fb8ff;
+  --prov-derived: #c7b2ff;
+  --prov-rule: #8f9bae;
+  --prov-ai: #f2a950;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ink: #f3efe6;
+  --panel: #ebe5d8;
+  --panel-2: #e4ddcd;
+  --text: #0b111d;
+  --muted: #4f5868;
+  --faint: #6f7786;
+  --line: rgb(11 17 29 / 0.16);
+  --line-strong: rgb(11 17 29 / 0.32);
+  --solar: #b83a0b;
+  --solar-soft: rgb(184 58 11 / 0.1);
+  --aurora: #0a7255;
+  --aurora-soft: rgb(10 114 85 / 0.1);
+  --cta-bg: #0b111d;
+  --cta-text: #f3efe6;
+
+  --sev-0: #4f5868;
+  --sev-1: #7a6000;
+  --sev-2: #9a4f00;
+  --sev-3: #b0380e;
+  --sev-4: #b4232b;
+  --sev-5: #9c1f6e;
+
+  --prov-observed: #0b111d;
+  --prov-forecast: #23479e;
+  --prov-derived: #5b3cb0;
+  --prov-rule: #4f5868;
+  --prov-ai: #8a4a00;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-solar: var(--solar);
+  --color-aurora: var(--aurora);
+  --font-sans: var(--font-display);
+  --font-mono: var(--font-data);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+/* ------------------------------------------------------------------ base */
+
+* {
+  border-radius: 0;
+}
+
+html {
+  background: var(--ink);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--ink);
+  color: var(--text);
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  font-feature-settings: "ss01", "cv11";
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--solar);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--solar);
+  outline-offset: 3px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+}
+
+@layer components {
+.mono {
+  font-family: var(--font-data), ui-monospace, monospace;
+  font-feature-settings: "zero", "tnum";
+  letter-spacing: 0;
+}
+
+/* label voice: small mono caps */
+.eyebrow {
+  font-family: var(--font-data), ui-monospace, monospace;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.display {
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+  font-size: clamp(2.5rem, 11.3vw, 4.5rem);
+}
+@media (min-width: 1024px) {
+  .display {
+    font-size: clamp(4rem, 7.15vw, 7.6rem);
+  }
+}
+@media (min-width: 640px) {
+  .display .line-inner {
+    white-space: nowrap;
+  }
+}
+
+.h2 {
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  font-size: clamp(2.25rem, 4.8vw, 4.75rem);
+}
+
+.h3 {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-size: clamp(1.25rem, 1.6vw, 1.5rem);
+}
+
+.lede {
+  color: var(--muted);
+  font-size: clamp(1.05rem, 1.25vw, 1.25rem);
+  line-height: 1.5;
+}
+
+/* the accent period: a solid circle, the Sun */
+.sun-dot {
+  display: inline-block;
+  width: 0.16em;
+  height: 0.16em;
+  margin-left: 0.04em;
+  border-radius: 9999px;
+  background: var(--solar);
+  vertical-align: baseline;
+}
+
+.hairline {
+  border-color: var(--line);
+}
+
+/* underline wipe for text links */
+.link-wipe {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 100% 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.5s var(--ease-out-expo);
+  padding-bottom: 2px;
+}
+.link-wipe:hover,
+.link-wipe:focus-visible {
+  background-size: 100% 1px;
+  background-position: 0% 100%;
+}
+.link-wipe--static {
+  background-size: 100% 1px;
+  background-image: linear-gradient(var(--line-strong), var(--line-strong));
+}
+
+/* square icon buttons */
+.sq-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  background: transparent;
+  transition:
+    background-color 0.3s var(--ease-out-expo),
+    color 0.3s var(--ease-out-expo),
+    border-color 0.3s;
+}
+.sq-btn:hover {
+  background: var(--text);
+  color: var(--ink);
+  border-color: var(--text);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  background: var(--cta-bg);
+  color: var(--cta-text);
+  padding: 1.05rem 1.4rem 1.05rem 1.5rem;
+  font-weight: 500;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--solar);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.6s var(--ease-out-expo);
+  z-index: -1;
+}
+.cta:hover::before,
+.cta:focus-visible::before {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.cta:hover,
+.cta:focus-visible {
+  color: #070b14;
+}
+.cta .cta-arrow {
+  transition: transform 0.6s var(--ease-out-expo);
+}
+.cta:hover .cta-arrow {
+  transform: translateY(3px);
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+/* masked line reveal: content is visible by default (SSR / no-JS); JS adds .reveal-armed */
+.line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+.line-mask > .line-inner {
+  display: block;
+  will-change: transform;
+}
+
+}
+
+/* ------------------------------------------------------------------ intro gating
+   The inline head script adds .intro-pending only when JS runs, the intro hasn't played this
+   session and motion is allowed. Without JS nothing is hidden. */
+html.intro-pending body {
+  overflow: hidden;
+}
+html.intro-pending .intro-cover {
+  display: block;
+}
+.intro-cover {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+@layer components {
+/* sections */
+.wrap {
+  width: 100%;
+  max-width: 1520px;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3.2vw, 3rem);
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--text);
+  color: var(--ink);
+  padding: 0.6rem 0.9rem;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+.sr-only-focusable:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.live-dot {
+  animation: pulse-dot 2.4s ease-in-out infinite;
+}

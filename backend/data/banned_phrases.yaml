@@ -1,0 +1,64 @@
+# Phrases an AI-reworded explanation must never contain. Matching is case-insensitive substring
+# (English uses word boundaries). Any hit -> the output is discarded and rule text is shown.
+# The Hindi list must be reviewed by a fluent speaker before demo (see REVIEW.md).
+version: 1
+en:
+  - will cause
+  - will fail
+  - will be
+  - will happen
+  - will occur
+  - will affect
+  - will disrupt
+  - will damage
+  - will knock out
+  - will lose
+  - guaranteed
+  - guarantee
+  - definitely
+  - certainly
+  - certain to
+  - for sure
+  - inevitable
+  - outage
+  - blackout will
+  - shut down
+  - catastroph
+  - apocalyp
+  - doomsday
+  - dangerous to your health
+  - harmful to your health
+  - cancer
+  - you should stay indoors
+  - stay indoors
+  - evacuate
+  - panic
+  - predict
+  - forecast for tomorrow
+  - tomorrow
+  - safe to fly
+  - unsafe
+hi:
+  - निश्चित रूप से          # definitely
+  - निश्चित ही              # certainly
+  - ज़रूर होगा              # will surely happen
+  - जरूर होगा
+  - अवश्य होगा              # will certainly happen
+  - गारंटी                  # guarantee
+  - बंद हो जाएगा            # will shut down
+  - बंद हो जाएगी
+  - खराब हो जाएगा           # will break
+  - खराब हो जाएगी
+  - विफल हो जाएगा           # will fail
+  - विफल हो जाएगी
+  - नुकसान होगा             # damage will happen
+  - ठप हो जाएगा             # will go down (outage)
+  - आउटेज                   # outage
+  - ब्लैकआउट होगा           # blackout will happen
+  - कैंसर                   # cancer
+  - स्वास्थ्य के लिए खतरनाक  # dangerous to health
+  - घर के अंदर रहें          # stay indoors
+  - भविष्यवाणी              # prediction
+  - कल                      # tomorrow (also "yesterday"; both are out of scope)
+  - तबाही                   # catastrophe
+  - प्रलय                   # apocalypse

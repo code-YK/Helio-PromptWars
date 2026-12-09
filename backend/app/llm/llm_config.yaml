@@ -1,0 +1,35 @@
+# LLM configuration. Swapping provider = edit `provider`/`model`/`api_key_env` here
+# and install that provider's LangChain package (see `providers` in factory.py).
+# Never put a key in this file: `api_key_env` is the NAME of the environment variable.
+
+provider: google_genai          # google_genai | anthropic | openai | ollama | fake
+model: gemini-2.5-flash
+api_key_env: GOOGLE_API_KEY
+temperature: 0.2
+max_output_tokens: 900
+timeout_s: 12
+max_retries: 1
+
+tasks:
+  explain:
+    temperature: 0.2
+    max_output_tokens: 900
+  chat:
+    temperature: 0.1
+    max_output_tokens: 500
+  translate:
+    temperature: 0.0
+    max_output_tokens: 500
+
+# Example swaps (uncomment one block, install the package, set the key):
+# provider: anthropic           # uv add langchain-anthropic
+# model: claude-sonnet-5
+# api_key_env: ANTHROPIC_API_KEY
+#
+# provider: openai              # uv add langchain-openai
+# model: gpt-4.1-mini
+# api_key_env: OPENAI_API_KEY
+#
+# provider: ollama              # uv add langchain-ollama ; no key needed
+# model: llama3.1
+# api_key_env: ""

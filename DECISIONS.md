@@ -94,3 +94,22 @@ The SWPC FTP host (`ftp.swpc.noaa.gov`) timed out from here; NCEI mirrors the sa
 - **The pin targets the stage, not the section**, so the heading scrolls away normally. A body ResizeObserver calls `ScrollTrigger.refresh()` when the page height changes (the lazy timeline and late data shifted positions on mobile).
 - **Phones** get a slightly cropped viewBox, larger SVG text, and no SVG system labels. Step 5's sentence already names every system, so nothing is lost.
 - **Glossary** comes from `/api/glossary`, fetched on the server with `'use cache'` + `cacheLife('hours')` and shared through context. `<Term>` is a real link to the entry (`#g-id`) with a hover/focus tooltip (`role="tooltip"`, `aria-describedby`, Esc closes). The section has live-filtered search with a polite result count.
+
+## Phase 5 — LangChain layer, explain, Ask
+
+- **Factory.** `app/llm/factory.py` maps a provider name to a small builder that imports its package lazily (`google_genai` default, plus `anthropic`, `openai` and `ollama`). Swapping provider means editing `llm_config.yaml` and installing the provider package. Missing key, missing package or an unknown provider raises `LLMUnavailable`, which every caller treats as "use rule text". A test asserts that no module outside `app/llm` mentions a provider package.
+- **Default model** is `gemini-2.5-flash`. Check it's still a current model name before demoing with a key. The AI layer is **off by default** (`HELIO_LLM_ENABLED=false`), and the app is fully functional offline without it.
+- **Chains** are LCEL (`prompt | model | parser`). They try `with_structured_output(pydantic)` first, and if the provider can't do that, parse JSON with one corrective retry. Each call has a hard timeout of `timeout_s + 2`.
+- **The default view never calls a model.** "Everyone + English" is always the reviewed rule text. AI only runs for other audiences or Hindi, and its output is shown under "AI-simplified explanation, not an official forecast".
+- **Validator** (every output, explain and chat):
+  - Banned phrases per language. English uses word starts; Hindi uses Devanagari-aware boundaries, so कल doesn't match inside विकल्प.
+  - Level codes must equal the input; times must equal the input (HH:MM or HHMM UTC).
+  - No Devanagari digits, no level codes spelled in Devanagari.
+  - Impact IDs exactly as supplied; length caps.
+  - Any failure discards the output silently.
+- **Explanation target:** an explicit alert, else the latest scaled NOAA alert if it is the newest message or under 24 h old, else NOAA's highest current level. A week-old alert is never explained as if current.
+- **Cache key** = target id + audience + lang + `PROMPT_VERSION` + provider:model. It's an LRU (256) persisted atomically to `backend/.cache/llm_cache.json` and never refreshed by polling.
+- **Ask.** A deterministic pre-filter runs first; forecast, personal-risk, health and off-topic questions get the fixed refusal and a NOAA 3-day forecast link, with no model call. Retrieval pulls ≤4 items from the glossary and the current snapshot. Without AI the answer is those items verbatim, with their sources named. With AI the model may only reword; its cited source ids must be a subset of the supplied items, otherwise the verbatim answer is used. Hindi chat answers use the `translate` task, validated the same way.
+- **Hindi without AI** falls back to the reviewed English text with a one-line note. Hand-written Hindi impact text would need a fluent reviewer; the Hindi banned-phrase list is in REVIEW.md for the same reason.
+- `/api/explain` and `/api/chat` are rate-limited (`HELIO_RATE_LIMIT_AI`, default 10/min per IP). LangSmith tracing is forced off unless explicitly enabled.
+- **Not exercised here:** a real Gemini call (no key in this environment). The AI path is proven with LangChain's `GenericFakeChatModel` through the same factory registry: success, cache hit, JSON retry, validator rejection, timeout and provider error.

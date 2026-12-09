@@ -6,6 +6,7 @@ import { Intro } from "@/components/Intro";
 import { Nav } from "@/components/Nav";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { Hero } from "@/components/hero/Hero";
+import { ExplainPanel } from "@/components/sections/ExplainPanel";
 import { ImpactsSection } from "@/components/sections/ImpactsSection";
 import { LiveSection } from "@/components/sections/LiveSection";
 import { LazyTimeline } from "@/components/timeline/LazyTimeline";
@@ -50,7 +51,7 @@ export default async function Home() {
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
         <LiveSection />
-        <ImpactsSection />
+        <ImpactsSection toolbar={<ExplainPanel />} />
         <LazyTimeline />
         <LearnSection />
         <GlossarySection />

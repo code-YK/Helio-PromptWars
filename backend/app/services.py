@@ -391,6 +391,40 @@ def find_alert(view: View, alert_id: str | None) -> Alert | None:
     return next((a for a in alerts if a.id == alert_id), None)
 
 
+class Target:
+    """What an explanation is about: a specific NOAA message, or a scale level."""
+
+    def __init__(self, alert: Alert | None, scale: str | None, level: int | None, issue_time: str | None, event_type: str):
+        self.alert, self.scale, self.level, self.issue_time, self.event_type = alert, scale, level, issue_time, event_type
+
+    @property
+    def id(self) -> str:
+        return self.alert.id if self.alert else f"scale-{self.scale}{self.level}-{self.issue_time or 'na'}"
+
+
+def resolve_target(view: View, alert_id: str | None, scale: str | None, level: int | None) -> Target:
+    """Explicit alert > explicit scale/level > latest scaled alert if it is the newest message or under
+    24 h old > NOAA's highest current level (G on ties). Never presents a stale alert as current."""
+    if alert_id:
+        a = find_alert(view, alert_id)
+        if a:
+            return Target(a, a.noaa_scale.scale if a.noaa_scale else None, a.noaa_scale.level if a.noaa_scale else None,
+                          a.issue_time, a.event_type)
+    if scale is not None:
+        return Target(None, scale, level or 0, None, content.impacts()["scales"][scale]["name"])
+    alerts = parse_alerts(view.get("alerts"))
+    scaled = next((a for a in alerts if a.noaa_scale), None)
+    if scaled and scaled.noaa_scale:
+        t = parse_utc(scaled.issue_time)
+        if (alerts and alerts[0] is scaled) or (t and view.as_of - t <= timedelta(hours=24)):
+            return Target(scaled, scaled.noaa_scale.scale, scaled.noaa_scale.level, scaled.issue_time, scaled.event_type)
+    st = build_status(view)
+    levels = current_levels(st)
+    best = max(("R", "S", "G"), key=lambda k: (levels[k] or 0, k == "G"))
+    cur = st.scales.current.get(best) if st.scales else None
+    return Target(None, best, levels[best] or 0, cur.issued_at if cur else None, content.impacts()["scales"][best]["name"])
+
+
 def current_levels(status: Status) -> dict[str, int | None]:
     levels: dict[str, int | None] = {}
     for s in ("R", "S", "G"):

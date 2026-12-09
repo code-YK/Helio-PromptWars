@@ -19,6 +19,9 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
 from . import content, services
+from .ask import ChatReply, prefilter, refusal, retrieve
+from .llm import service as llm
+from .scales import LEVEL_NAMES
 from .cache import ProductCache
 from .config import get_settings
 from .models import Alert, DataMode, Explanation, Forecast, Status, Timeline
@@ -148,5 +151,40 @@ class ExplainRequest(BaseModel):
 @limiter.limit(settings.rate_limit_ai)
 async def explain(request: Request, body: ExplainRequest) -> Explanation:
     view = await get_view(body.mode)
-    alert = services.find_alert(view, body.alert_id) if body.alert_id or body.scale is None else None
-    return services.explain_rule(alert, body.scale, body.level, body.audience, body.lang)
+    tgt = services.resolve_target(view, body.alert_id, body.scale, body.level)
+    rule = services.explain_rule(tgt.alert, tgt.scale, tgt.level, body.audience, body.lang)
+    if tgt.alert is None and tgt.scale is not None:
+        rule.alert_id = None
+    return await llm.explain_ai(
+        rule,
+        target_id=tgt.id,
+        event_type=tgt.event_type,
+        level_name=LEVEL_NAMES.get(tgt.level or 0, "None"),
+        issue_time=tgt.issue_time,
+        source="NOAA SWPC",
+        audience=body.audience,
+        lang=body.lang,
+        enabled=settings.llm_enabled,
+    )
+
+
+class ChatRequest(BaseModel):
+    question: str = Field(..., min_length=1, max_length=300)
+    lang: Literal["en", "hi"] = "en"
+    mode: DataMode | None = None
+
+
+@app.post("/api/chat", response_model=ChatReply)
+@limiter.limit(settings.rate_limit_ai)
+async def chat(request: Request, body: ChatRequest) -> ChatReply:
+    intent = prefilter(body.question)
+    if intent:
+        return refusal(intent)  # fixed text, no model call
+    status = services.build_status(await get_view(body.mode))
+    items = retrieve(body.question, status)
+    reply = await llm.chat_ai(body.question, items, body.lang, settings.llm_enabled)
+    if body.lang != "en" and reply.provenance != "explanation_ai":
+        translated = await llm.translate_ai(reply.answer, body.lang, settings.llm_enabled)
+        if translated:
+            reply = reply.model_copy(update={"answer": translated, "provenance": "explanation_ai", "label": llm.AI_LABEL})
+    return reply

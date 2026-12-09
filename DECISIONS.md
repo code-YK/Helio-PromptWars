@@ -71,3 +71,18 @@ The SWPC FTP host (`ftp.swpc.noaa.gov`) timed out from here; NCEI mirrors the sa
 - **Magnetosphere canvas.** Shue-style magnetopause and bow shock, with the standoff from solar wind dynamic pressure (`∝ (n v²)^-1/6`) nudged by Kp. Dipole L-shells use a smooth-min squeeze on the dayside and are stretched on the night side; open polar lines feed the tail. Particles slide along the magnetopause and slow in the magnetosheath. Live values ease toward their targets (no jumps). DPR is capped at 1.75; the loop pauses offscreen and when the tab is hidden; reduced motion draws one settled static frame. On-canvas labels (bow shock, magnetopause, aurora, Earth, Sun) make it read as a figure, not decoration.
 - **Hero ledger.** A single quiet line under the CTA shows NOAA's current R/S/G levels; in quiet conditions it reads "R0 Radio · none" in aurora green rather than looking alarming.
 - **Mode switching** lives in the status chip: it's a button that opens a Live / Sample / Demo radio menu. Mode and theme are `useSyncExternalStore` stores (URL `?mode=` > saved choice > live).
+
+## Phase 3 — live, impacts, timeline
+
+- **Severity ramp re-stepped after validation.** The first ramp failed the dataviz validator (adjacent steps indistinguishable in light mode). Severity is ordinal, so it's now one warm hue family with monotonic OKLCH lightness, ≥0.06 between steps and ≥3.4:1 at the light end, validated with `--ordinal` against both surfaces. Level 0 (quiet) uses aurora green, per the brief. The level name is always printed beside the dot.
+- **One axis per chart.** X-ray, Kp, wind speed and Bz are separate stacked charts on a shared UTC x-scale with one crosshair. There is no dual-axis chart.
+  - X-ray is log-scale with A/B/C/M/X bands; the floor tracks the data.
+  - Kp uses 3-hour bars coloured by the derived G range, with a dashed Kp 5 "G1" line.
+  - Bz is drawn around zero, with south shaded.
+- **Bz chart added** beyond the brief's three charts, because the Learn story and the canvas both rely on Bz direction.
+- **Hover layer:** pointer, tap and keyboard (←/→, Home, End, Esc) move a shared crosshair; each chart shows exact UTC time, value and source. Every chart has an `aria-label` summary (peak, latest), and "View as table" swaps all charts for tables.
+- **Compare overlay** draws the previous window dashed and muted, with a legend. NOAA's 7-day products can't supply a previous 7 days, so that case says so instead of drawing nothing.
+- **Events list** merges NOAA alerts/watches/warnings with M/X-class flare peaks. Each item has a level chip, a provenance badge and UTC + local time.
+- **Impacts** use a real `<table>` on desktop (systems × R/S/G) and stacked per-system blocks on mobile. Empty cells say "Not typically affected by this scale."
+- **Local time** shows the date only when it differs from the UTC date, to keep stamps on one line.
+- **Timeline is `next/dynamic` (ssr:false)**, as is the canvas. Live and Impacts render in the server HTML.

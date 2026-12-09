@@ -6,7 +6,10 @@ import { mkdirSync } from "node:fs";
 const args = process.argv.slice(2);
 const out = args.find((a) => !a.startsWith("--")) ?? "../docs/screenshots/_tmp";
 const flag = (n) => args.includes(`--${n}`);
-const opt = (n, d) => (args.find((a) => a.startsWith(`--${n}=`)) ?? `=${d}`).split("=")[1];
+const opt = (n, d) => {
+  const a = args.find((x) => x.startsWith(`--${n}=`));
+  return a ? a.slice(n.length + 3) : d;
+};
 mkdirSync(out, { recursive: true });
 
 const base = process.env.BASE ?? "http://localhost:3000";

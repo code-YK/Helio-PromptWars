@@ -30,16 +30,13 @@ export function localHM(iso?: string | null) {
   return d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", timeZoneName: "short" });
 }
 
+/** Viewer's local time, adding the date only when it differs from the UTC date. Client-only. */
 export function localFull(iso?: string | null) {
   const d = parse(iso);
   if (!d) return "—";
-  return d.toLocaleString(undefined, {
-    month: "short",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZoneName: "short",
-  });
+  const time = d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hour12: false, timeZoneName: "short" });
+  const sameDay = d.getDate() === d.getUTCDate() && d.getMonth() === d.getUTCMonth();
+  return sameDay ? time : `${d.toLocaleDateString(undefined, { month: "short", day: "numeric" })}, ${time}`;
 }
 
 export function ageLabel(seconds?: number | null) {

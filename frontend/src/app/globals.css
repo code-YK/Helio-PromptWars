@@ -20,13 +20,13 @@
   --cta-bg: #ece6d8;
   --cta-text: #070b14;
 
-  /* NOAA severity ramp: semantic, separate from brand accents, always paired with a text label */
+  /* NOAA severity: ordinal one-hue ramp (validated: monotone L, >=0.06 steps), always paired with a text label */
   --sev-0: #8f9bae;
-  --sev-1: #e9d27a;
-  --sev-2: #f2a950;
-  --sev-3: #f2703f;
-  --sev-4: #e5484d;
-  --sev-5: #e05aa8;
+  --sev-1: #ffca84;
+  --sev-2: #ffa860;
+  --sev-3: #f5853e;
+  --sev-4: #e1652a;
+  --sev-5: #cb4219;
 
   /* provenance */
   --prov-observed: #ece6d8;
@@ -54,11 +54,11 @@
   --cta-text: #f3efe6;
 
   --sev-0: #4f5868;
-  --sev-1: #7a6000;
-  --sev-2: #9a4f00;
-  --sev-3: #b0380e;
-  --sev-4: #b4232b;
-  --sev-5: #9c1f6e;
+  --sev-1: #b96f1c;
+  --sev-2: #aa4d00;
+  --sev-3: #972b00;
+  --sev-4: #810700;
+  --sev-5: #650000;
 
   --prov-observed: #0b111d;
   --prov-forecast: #23479e;
@@ -161,7 +161,8 @@ a {
   font-weight: 500;
   letter-spacing: -0.04em;
   line-height: 0.95;
-  font-size: clamp(2.25rem, 4.8vw, 4.75rem);
+  font-size: clamp(2.25rem, 4.1vw, 4.25rem);
+  text-wrap: balance;
 }
 
 .h3 {

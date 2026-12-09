@@ -6,6 +6,9 @@ import { Intro } from "@/components/Intro";
 import { Nav } from "@/components/Nav";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { Hero } from "@/components/hero/Hero";
+import { ImpactsSection } from "@/components/sections/ImpactsSection";
+import { LiveSection } from "@/components/sections/LiveSection";
+import { LazyTimeline } from "@/components/timeline/LazyTimeline";
 import { apiUrl } from "@/lib/api";
 import type { Status } from "@/lib/types";
 
@@ -30,7 +33,9 @@ export default async function Home() {
       <Nav />
       <main id="main" tabIndex={-1} className="outline-none">
         <Hero />
-        <section id="live" tabIndex={-1} aria-label="Live conditions" className="wrap min-h-[40vh] outline-none" />
+        <LiveSection />
+        <ImpactsSection />
+        <LazyTimeline />
         <section id="learn" aria-label="How it works" className="wrap" />
       </main>
       <Footer />

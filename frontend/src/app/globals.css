@@ -361,3 +361,65 @@ html.intro-pending .intro-cover {
 .live-dot {
   animation: pulse-dot 2.4s ease-in-out infinite;
 }
+
+/* ------------------------------------------------------------------ learn story
+   Default (no JS / reduced motion): every step listed, diagram in its final state.
+   Armed by JS: pinned full-height stage, one step at a time. */
+@layer components {
+  .learn-steps {
+    display: grid;
+    gap: 2.25rem;
+  }
+  .learn-stage[data-armed] {
+    height: 100vh;
+    height: 100svh;
+    display: flex;
+    align-items: center;
+    padding-block: 1.5rem;
+  }
+  .learn-stage[data-armed] .learn-steps {
+    position: relative;
+    min-height: 15.5rem;
+  }
+  .learn-stage[data-armed] .learn-step {
+    position: absolute;
+    inset: 0 0 auto 0;
+  }
+  .learn-stage[data-armed] .learn-marks {
+    display: flex;
+  }
+  .learn-marks [data-on="1"] {
+    background: var(--solar);
+  }
+  @media (max-width: 1023px) {
+    .learn-stage[data-armed] .learn-steps {
+      min-height: 12.5rem;
+    }
+    .learn-stage[data-armed] .wrap {
+      align-content: center;
+    }
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -48;
+    }
+  }
+  .learn-flow line,
+  .learn-flow path {
+    animation: flow 1.6s linear infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .learn-flow line,
+  .learn-flow path {
+    animation: none;
+  }
+}
+@media (max-width: 640px) {
+  .learn-scene svg text {
+    font-size: 24px;
+  }
+  .learn-scene .sys-label {
+    display: none;
+  }
+}

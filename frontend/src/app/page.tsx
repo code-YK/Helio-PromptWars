@@ -9,8 +9,11 @@ import { Hero } from "@/components/hero/Hero";
 import { ImpactsSection } from "@/components/sections/ImpactsSection";
 import { LiveSection } from "@/components/sections/LiveSection";
 import { LazyTimeline } from "@/components/timeline/LazyTimeline";
+import { GlossaryProvider } from "@/components/glossary/Glossary";
+import { GlossarySection } from "@/components/glossary/GlossarySection";
+import { LearnSection } from "@/components/learn/LearnSection";
 import { apiUrl } from "@/lib/api";
-import type { Status } from "@/lib/types";
+import type { GlossaryTerm, Status } from "@/lib/types";
 
 // Server-rendered initial status, revalidated every minute. The client polls after hydration.
 async function getInitialStatus(): Promise<Status | null> {
@@ -24,10 +27,23 @@ async function getInitialStatus(): Promise<Status | null> {
   }
 }
 
+// Glossary is hand-written content; it changes only with a deploy.
+async function getGlossary(): Promise<GlossaryTerm[]> {
+  "use cache";
+  cacheLife("hours");
+  try {
+    const r = await fetch(apiUrl("/api/glossary"), { signal: AbortSignal.timeout(8000) });
+    return r.ok ? ((await r.json()).terms as GlossaryTerm[]) : [];
+  } catch {
+    return [];
+  }
+}
+
 export default async function Home() {
-  const initial = await getInitialStatus();
+  const [initial, glossary] = await Promise.all([getInitialStatus(), getGlossary()]);
   return (
     <DataProvider initial={initial}>
+      <GlossaryProvider terms={glossary}>
       <Intro />
       <SmoothScroll />
       <Nav />
@@ -36,10 +52,12 @@ export default async function Home() {
         <LiveSection />
         <ImpactsSection />
         <LazyTimeline />
-        <section id="learn" aria-label="How it works" className="wrap" />
+        <LearnSection />
+        <GlossarySection />
       </main>
       <Footer />
       <AskButton />
+      </GlossaryProvider>
     </DataProvider>
   );
 }

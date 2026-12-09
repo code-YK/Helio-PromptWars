@@ -86,3 +86,11 @@ The SWPC FTP host (`ftp.swpc.noaa.gov`) timed out from here; NCEI mirrors the sa
 - **Impacts** use a real `<table>` on desktop (systems × R/S/G) and stacked per-system blocks on mobile. Empty cells say "Not typically affected by this scale."
 - **Local time** shows the date only when it differs from the UTC date, to keep stamps on one line.
 - **Timeline is `next/dynamic` (ssr:false)**, as is the canvas. Live and Impacts render in the server HTML.
+
+## Phase 4 — learn story and glossary
+
+- **Learn is one SVG scene**, pinned and scroll-scrubbed through five steps (flare light, wind/CME transit, magnetospheric shielding, Bz-south coupling with aurora, affected systems), one sentence each. Variable physics says "typically" (CME transit, L1 lead time).
+- **Progressive enhancement:** the server HTML is an ordered list of all five steps beside the finished diagram. JS arms the stage (`data-armed`) and only then hides steps for the pinned crossfade. With reduced motion it is never armed.
+- **The pin targets the stage, not the section**, so the heading scrolls away normally. A body ResizeObserver calls `ScrollTrigger.refresh()` when the page height changes (the lazy timeline and late data shifted positions on mobile).
+- **Phones** get a slightly cropped viewBox, larger SVG text, and no SVG system labels. Step 5's sentence already names every system, so nothing is lost.
+- **Glossary** comes from `/api/glossary`, fetched on the server with `'use cache'` + `cacheLife('hours')` and shared through context. `<Term>` is a real link to the entry (`#g-id`) with a hover/focus tooltip (`role="tooltip"`, `aria-describedby`, Esc closes). The section has live-filtered search with a polite result count.

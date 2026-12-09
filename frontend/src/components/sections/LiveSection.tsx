@@ -1,6 +1,7 @@
 "use client";
 
 import { useData } from "@/components/DataProvider";
+import { Term } from "@/components/glossary/Glossary";
 import { Counter } from "@/components/ui/Counter";
 import { DataStateBanner } from "@/components/ui/DataStateBanner";
 import { LevelChip, SCALE_NAME, sevColor } from "@/components/ui/Level";
@@ -162,7 +163,7 @@ function ScaleTile({ scale, cur, past, predicted }: { scale: ScaleLetter; cur?: 
   );
 }
 
-function ReadingCell({ r, label, decimals = 0, unit, extra, signed }: { r?: Reading; label: string; decimals?: number; unit?: string; extra?: React.ReactNode; signed?: boolean }) {
+function ReadingCell({ r, label, decimals = 0, unit, extra, signed }: { r?: Reading; label: React.ReactNode; decimals?: number; unit?: string; extra?: React.ReactNode; signed?: boolean }) {
   return (
     <div className="flex flex-col gap-3 border-line p-5 [&:not(:first-child)]:border-t sm:[&:not(:first-child)]:border-t-0 sm:border-l sm:first:border-l-0">
       <div className="flex items-center justify-between gap-2">
@@ -207,7 +208,7 @@ export function LiveSection() {
         <div className="panel grid sm:grid-cols-2 lg:grid-cols-5" data-testid="readings">
           <ReadingCell
             r={r.kp}
-            label="Kp index"
+            label={<Term id="kp-index">Kp index</Term>}
             decimals={2}
             extra={
               r.kp && (
@@ -219,18 +220,18 @@ export function LiveSection() {
               )
             }
           />
-          <ReadingCell r={r.wind_speed} label="Solar wind speed" unit="km/s" />
+          <ReadingCell r={r.wind_speed} label={<Term id="solar-wind">Solar wind speed</Term>} unit="km/s" />
           <ReadingCell r={r.wind_density} label="Wind density" decimals={1} unit="p/cm³" />
           <ReadingCell
             r={r.bz}
-            label="Magnetic field Bz"
+            label={<Term id="bz">Magnetic field Bz</Term>}
             decimals={1}
             signed
             unit="nT"
             extra={r.bz && <span className="text-[0.8rem] text-muted">Pointing {r.bz.value != null && r.bz.value < 0 ? "south" : "north"}</span>}
           />
           <div className="flex flex-col gap-3 border-line p-5 max-sm:border-t sm:max-lg:border-t lg:border-l">
-            <span className="eyebrow">X-ray class</span>
+            <span className="eyebrow"><Term id="flare-class">X-ray class</Term></span>
             <span className="mono text-[2.1rem] leading-none tracking-[-0.03em]">{xClass ?? "—"}</span>
             <span className="flex items-center gap-2 text-[0.8rem] text-muted">
               <span className="mono">{r.xray?.value != null ? `${r.xray.value.toExponential(1)} W/m²` : ""}</span>

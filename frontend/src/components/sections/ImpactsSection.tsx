@@ -14,7 +14,7 @@ function Cell({ item }: { item: ImpactItem | null | undefined }) {
   return (
     <div>
       <p className="text-[0.95rem] leading-snug">{item.text}</p>
-      <a href={item.source_url} target="_blank" rel="noreferrer" className="link-wipe mono mt-2 inline-block text-[0.68rem] uppercase tracking-[0.06em] text-faint">
+      <a href={item.source_url} target="_blank" rel="noreferrer" className="link-wipe mono mt-1 inline-block py-1.5 text-[0.68rem] uppercase tracking-[0.06em] text-faint">
         NOAA source<span className="sr-only"> for {item.system_label} (opens in a new tab)</span>
       </a>
     </div>

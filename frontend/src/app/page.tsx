@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Intro } from "@/components/Intro";
 import { Shell } from "@/components/Shell";
 import { GlossarySection } from "@/components/glossary/GlossarySection";
@@ -12,11 +13,20 @@ export default function Home() {
   return (
     <Shell before={<Intro />}>
       <Hero />
-      <LiveSection />
-      <ImpactsSection toolbar={<ExplainPanel />} />
+      {/* separate boundaries let React hydrate below-the-fold sections in smaller, yielding chunks */}
+      <Suspense>
+        <LiveSection />
+      </Suspense>
+      <Suspense>
+        <ImpactsSection toolbar={<ExplainPanel />} />
+      </Suspense>
       <LazyTimeline />
-      <LearnSection />
-      <GlossarySection />
+      <Suspense>
+        <LearnSection />
+      </Suspense>
+      <Suspense>
+        <GlossarySection />
+      </Suspense>
     </Shell>
   );
 }

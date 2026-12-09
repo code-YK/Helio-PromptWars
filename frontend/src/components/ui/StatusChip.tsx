@@ -29,7 +29,7 @@ export function useChipState() {
   return { kind: "live" as const, text: `Live · updated ${utcHM(updated)}`, short: "Live" };
 }
 
-export function StatusChip({ compact = false }: { compact?: boolean }) {
+export function StatusChip() {
   const { mode, setMode } = useData();
   const chip = useChipState();
   const [open, setOpen] = useState(false);
@@ -71,7 +71,8 @@ export function StatusChip({ compact = false }: { compact?: boolean }) {
         ) : (
           <span className="inline-block h-[7px] w-[7px] border border-current" aria-hidden="true" />
         )}
-        <span className="whitespace-nowrap">{compact ? chip.short : chip.text}</span>
+        <span className="hidden whitespace-nowrap sm:inline">{chip.text}</span>
+        <span className="whitespace-nowrap sm:hidden">{chip.short}</span>
         <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true" className={`transition-transform ${open ? "rotate-180" : ""}`}>
           <path d="M1 2.5 4 5.5 7 2.5" fill="none" stroke="currentColor" />
         </svg>

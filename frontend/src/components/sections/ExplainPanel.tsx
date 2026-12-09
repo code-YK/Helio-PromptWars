@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useData } from "@/components/DataProvider";
 import { LevelChip } from "@/components/ui/Level";
 import { ProvBadge } from "@/components/ui/Provenance";
-import { postJSON } from "@/lib/api";
+import { getJSON, postJSON } from "@/lib/api";
 import type { Explanation } from "@/lib/types";
 import { utcHM } from "@/lib/time";
 
@@ -62,7 +62,11 @@ export function ExplainPanel() {
     const run = async () => {
       setBusy(true);
       try {
-        const e = await postJSON<Explanation>("/api/explain", { audience, lang, mode });
+        // the default view is reviewed rule text: a plain GET that never touches the AI quota
+        const e =
+          audience === "general" && lang === "en"
+            ? await getJSON<Explanation>("/api/explain", { mode })
+            : await postJSON<Explanation>("/api/explain", { audience, lang, mode });
         if (alive) setExp(e);
       } catch {
         // keep the previous explanation; the matrix below still shows reviewed text

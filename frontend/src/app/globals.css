@@ -10,7 +10,7 @@
   --panel-2: #111a2e;
   --text: #ece6d8;
   --muted: #8f9bae;
-  --faint: #5d6880;
+  --faint: #7a859b; /* >=4.5:1 on ink, panel and panel-2 */
   --line: rgb(236 230 216 / 0.14);
   --line-strong: rgb(236 230 216 / 0.28);
   --solar: #ff5b1f;
@@ -43,7 +43,7 @@
   --panel-2: #e4ddcd;
   --text: #0b111d;
   --muted: #4f5868;
-  --faint: #6f7786;
+  --faint: #565e6d; /* >=4.5:1 on paper, panel and panel-2 */
   --line: rgb(11 17 29 / 0.16);
   --line-strong: rgb(11 17 29 / 0.32);
   --solar: #b83a0b;
@@ -455,5 +455,13 @@ html.intro-pending .intro-cover {
     border-radius: 9999px;
     background: var(--solar);
     border: 2px solid var(--ink);
+  }
+}
+
+/* Skip layout/paint of far-below-the-fold sections until they approach the viewport. */
+@layer components {
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1400px;
   }
 }

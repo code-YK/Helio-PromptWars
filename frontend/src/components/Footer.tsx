@@ -14,7 +14,7 @@ const SOURCES = [
 
 export function Footer() {
   return (
-    <footer className="mt-24 border-t border-line" aria-labelledby="footer-title">
+    <footer className="cv-auto mt-24 border-t border-line" aria-labelledby="footer-title">
       <h2 id="footer-title" className="sr-only">
         Sources and disclaimers
       </h2>
@@ -30,10 +30,10 @@ export function Footer() {
         </div>
         <div className="md:col-span-4">
           <h3 className="eyebrow mb-5">Sources</h3>
-          <ul className="space-y-2.5 text-[0.95rem]">
+          <ul className="space-y-1 text-[0.95rem]">
             {SOURCES.map((s) => (
               <li key={s.href}>
-                <a href={s.href} className="link-wipe" target="_blank" rel="noreferrer">
+                <a href={s.href} className="link-wipe inline-block py-1" target="_blank" rel="noreferrer">
                   {s.label}
                   <span className="sr-only"> (opens in a new tab)</span>
                 </a>

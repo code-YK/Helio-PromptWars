@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
+from starlette.requests import Request as StarletteRequest
 
 from . import content, services
 from .ask import ChatReply, prefilter, refusal, retrieve
@@ -31,7 +32,21 @@ from .timeutil import iso_z, now_utc
 
 log = logging.getLogger("helio")
 settings = get_settings()
-limiter = Limiter(key_func=get_remote_address)
+_LOOPBACK = {"127.0.0.1", "::1", "localhost"}
+
+
+def client_key(request: StarletteRequest) -> str:
+    """Rate-limit key. Behind the local Next.js proxy every request arrives from loopback, so use the
+    address the proxy appended: the *last* X-Forwarded-For entry. Earlier entries come from the
+    visitor and are ignored, and so is the header on any request not from the local proxy."""
+    peer = get_remote_address(request)
+    xff = request.headers.get("x-forwarded-for")
+    if peer in _LOOPBACK and xff:
+        return xff.split(",")[-1].strip() or peer
+    return peer
+
+
+limiter = Limiter(key_func=client_key)
 
 
 class AppState:
@@ -145,6 +160,22 @@ class ExplainRequest(BaseModel):
     audience: Literal["general", "child", "student", "ham"] = "general"
     lang: Literal["en", "hi"] = "en"
     mode: DataMode | None = None
+
+
+@app.get("/api/explain", response_model=Explanation)
+async def explain_rule_only(
+    alert_id: str | None = None,
+    scale: Literal["R", "S", "G"] | None = None,
+    level: int | None = Query(None, ge=0, le=5),
+    mode: DataMode | None = ModeParam,
+) -> Explanation:
+    """Reviewed rule text for the default view. Never calls a model, so it isn't rate-limited."""
+    view = await get_view(mode)
+    tgt = services.resolve_target(view, alert_id, scale, level)
+    rule = services.explain_rule(tgt.alert, tgt.scale, tgt.level, "general", "en")
+    if tgt.alert is None:
+        rule.alert_id = None
+    return rule
 
 
 @app.post("/api/explain", response_model=Explanation)

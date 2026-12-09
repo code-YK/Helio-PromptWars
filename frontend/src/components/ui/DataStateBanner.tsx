@@ -19,7 +19,7 @@ export function DataStateBanner() {
   } else if (status.data_mode === "demo") {
     text = status.synthetic
       ? "Synthetic demo data. These values are made up for teaching and are not real measurements."
-      : "Demo data: archived NOAA measurements from the 10–11 May 2024 G5 storm, as of 2024 May 11 00:44 UTC. Not current conditions.";
+      : "Demo data: archived NOAA (and NASA solar wind) measurements from the 10–11 May 2024 G5 storm, as of 2024 May 11 00:44 UTC. Not current conditions.";
     action = (
       <button type="button" onClick={() => setMode("live")} className="link-wipe link-wipe--static whitespace-nowrap text-text">
         Back to live

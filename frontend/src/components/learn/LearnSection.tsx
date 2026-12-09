@@ -4,7 +4,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { Term } from "@/components/glossary/Glossary";
 import { SectionHead } from "@/components/sections/SectionHead";
 import { ProvBadge } from "@/components/ui/Provenance";
-import { getGsap, prefersReducedMotion } from "@/lib/motion";
+import { loadGsapIdle, prefersReducedMotion } from "@/lib/motion";
 
 const STEPS: { key: string; title: string; body: React.ReactNode }[] = [
   {
@@ -222,63 +222,68 @@ export function LearnSection() {
     const el = root.current;
     const st = stage.current;
     if (!el || !st || prefersReducedMotion()) return;
-    const { gsap } = getGsap();
     const n = STEPS.length;
-    const ctx = gsap.context(() => {
-      st.dataset.armed = "1";
-      const q = (k: string) => st.querySelectorAll(`[data-l="${k}"]`);
-      const texts = st.querySelectorAll<HTMLElement>("[data-step]");
-      const marks = st.querySelectorAll<HTMLElement>("[data-mark]");
-      gsap.set(["[data-l=flare]", "[data-l=ray-label]", "[data-l=wind]", "[data-l=cme]", "[data-l=shield]", "[data-l=deflect]", "[data-l=couple]", "[data-l=aurora]", "[data-l=systems]"].map((s) => st.querySelector(s)), { opacity: 0 });
-      gsap.set(q("ray"), { scaleX: 0, transformOrigin: "0% 50%", transformBox: "fill-box" });
-      gsap.set(q("flare"), { scale: 0.2, transformOrigin: "50% 50%", transformBox: "fill-box" });
-      gsap.set(texts, { autoAlpha: 0, y: 24 });
-      gsap.set(texts[0], { autoAlpha: 1, y: 0 });
+    let ctx: gsap.Context | null = null;
+    let alive = true;
+    void loadGsapIdle().then(({ gsap }) => {
+      if (!alive) return;
+      ctx = gsap.context(() => {
+        st.dataset.armed = "1";
+        const q = (k: string) => st.querySelectorAll(`[data-l="${k}"]`);
+        const texts = st.querySelectorAll<HTMLElement>("[data-step]");
+        const marks = st.querySelectorAll<HTMLElement>("[data-mark]");
+        gsap.set(["[data-l=flare]", "[data-l=ray-label]", "[data-l=wind]", "[data-l=cme]", "[data-l=shield]", "[data-l=deflect]", "[data-l=couple]", "[data-l=aurora]", "[data-l=systems]"].map((s) => st.querySelector(s)), { opacity: 0 });
+        gsap.set(q("ray"), { scaleX: 0, transformOrigin: "0% 50%", transformBox: "fill-box" });
+        gsap.set(q("flare"), { scale: 0.2, transformOrigin: "50% 50%", transformBox: "fill-box" });
+        gsap.set(texts, { autoAlpha: 0, y: 24 });
+        gsap.set(texts[0], { autoAlpha: 1, y: 0 });
 
-      const tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: st,
-          start: "top top",
-          end: () => `+=${window.innerHeight * (n - 0.2)}`,
-          pin: st,
-          scrub: 0.7,
-          onUpdate: (self) => {
-            const active = Math.min(n - 1, Math.floor(self.progress * n));
-            marks.forEach((m, i) => (m.dataset.on = i <= active ? "1" : "0"));
+        const tl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: st,
+            start: "top top",
+            end: () => `+=${window.innerHeight * (n - 0.2)}`,
+            pin: st,
+            scrub: 0.7,
+            onUpdate: (self) => {
+              const active = Math.min(n - 1, Math.floor(self.progress * n));
+              marks.forEach((m, i) => (m.dataset.on = i <= active ? "1" : "0"));
+            },
           },
-        },
-      });
-      const swap = (i: number, at: number) => {
-        tl.to(texts[i - 1], { autoAlpha: 0, y: -24, duration: 0.25 }, at).to(texts[i], { autoAlpha: 1, y: 0, duration: 0.25 }, at + 0.15);
-      };
-      // step 1
-      tl.to(q("flare"), { opacity: 1, scale: 1, duration: 0.25 }, 0)
-        .to(q("ray"), { scaleX: 1, duration: 0.5 }, 0.15)
-        .to(q("ray-label"), { opacity: 1, duration: 0.2 }, 0.5);
-      // step 2
-      swap(1, 1);
-      tl.to(q("ray"), { opacity: 0.25, duration: 0.3 }, 1)
-        .to(q("flare"), { opacity: 0.3, duration: 0.3 }, 1)
-        .to(q("wind"), { opacity: 1, duration: 0.3 }, 1.05)
-        .to(q("cme"), { opacity: 1, duration: 0.2 }, 1.1)
-        .fromTo(q("cme"), { x: 0 }, { x: 300, duration: 0.8 }, 1.1);
-      // step 3
-      swap(2, 2);
-      tl.to(q("shield"), { opacity: 1, duration: 0.4 }, 2)
-        .to(q("wind"), { opacity: 0, duration: 0.3 }, 2.1)
-        .to(q("deflect"), { opacity: 1, duration: 0.4 }, 2.15)
-        .to(q("cme"), { opacity: 0, duration: 0.3 }, 2.2)
-        .to(q("ray-label"), { opacity: 0, duration: 0.2 }, 2.2);
-      // step 4
-      swap(3, 3);
-      tl.to(q("couple"), { opacity: 1, duration: 0.35 }, 3.05).to(q("aurora"), { opacity: 1, duration: 0.35 }, 3.3);
-      // step 5
-      swap(4, 4);
-      tl.to(q("systems"), { opacity: 1, duration: 0.4 }, 4.05).to({}, { duration: 0.6 }, 4.4);
-    }, el);
+        });
+        const swap = (i: number, at: number) => {
+          tl.to(texts[i - 1], { autoAlpha: 0, y: -24, duration: 0.25 }, at).to(texts[i], { autoAlpha: 1, y: 0, duration: 0.25 }, at + 0.15);
+        };
+        // step 1
+        tl.to(q("flare"), { opacity: 1, scale: 1, duration: 0.25 }, 0)
+          .to(q("ray"), { scaleX: 1, duration: 0.5 }, 0.15)
+          .to(q("ray-label"), { opacity: 1, duration: 0.2 }, 0.5);
+        // step 2
+        swap(1, 1);
+        tl.to(q("ray"), { opacity: 0.25, duration: 0.3 }, 1)
+          .to(q("flare"), { opacity: 0.3, duration: 0.3 }, 1)
+          .to(q("wind"), { opacity: 1, duration: 0.3 }, 1.05)
+          .to(q("cme"), { opacity: 1, duration: 0.2 }, 1.1)
+          .fromTo(q("cme"), { x: 0 }, { x: 300, duration: 0.8 }, 1.1);
+        // step 3
+        swap(2, 2);
+        tl.to(q("shield"), { opacity: 1, duration: 0.4 }, 2)
+          .to(q("wind"), { opacity: 0, duration: 0.3 }, 2.1)
+          .to(q("deflect"), { opacity: 1, duration: 0.4 }, 2.15)
+          .to(q("cme"), { opacity: 0, duration: 0.3 }, 2.2)
+          .to(q("ray-label"), { opacity: 0, duration: 0.2 }, 2.2);
+        // step 4
+        swap(3, 3);
+        tl.to(q("couple"), { opacity: 1, duration: 0.35 }, 3.05).to(q("aurora"), { opacity: 1, duration: 0.35 }, 3.3);
+        // step 5
+        swap(4, 4);
+        tl.to(q("systems"), { opacity: 1, duration: 0.4 }, 4.05).to({}, { duration: 0.6 }, 4.4);
+      }, el);
+    });
     return () => {
-      ctx.revert();
+      alive = false;
+      ctx?.revert();
       delete st.dataset.armed;
     };
   }, []);

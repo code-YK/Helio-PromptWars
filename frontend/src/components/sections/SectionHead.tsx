@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { EASE, getGsap, prefersReducedMotion } from "@/lib/motion";
+import { EASE, loadGsapIdle, prefersReducedMotion } from "@/lib/motion";
 
 /** Section heading with a masked line reveal on scroll. Text is fully visible without JS. */
 export function SectionHead({
@@ -22,25 +22,32 @@ export function SectionHead({
   useEffect(() => {
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
-    const { gsap } = getGsap();
-    const ctx = gsap.context(() => {
-      gsap.from(el.querySelectorAll(".line-inner"), {
-        yPercent: 108,
-        duration: 1.2,
-        ease: EASE.out,
-        stagger: 0.08,
-        scrollTrigger: { trigger: el, start: "top 85%", once: true },
-      });
-      gsap.from(el.querySelectorAll("[data-sh-fade]"), {
-        opacity: 0,
-        y: 12,
-        duration: 1,
-        ease: EASE.out,
-        delay: 0.2,
-        scrollTrigger: { trigger: el, start: "top 85%", once: true },
-      });
-    }, el);
-    return () => ctx.revert();
+    let ctx: gsap.Context | null = null;
+    let alive = true;
+    void loadGsapIdle().then(({ gsap }) => {
+      if (!alive) return;
+      ctx = gsap.context(() => {
+        gsap.from(el.querySelectorAll(".line-inner"), {
+          yPercent: 108,
+          duration: 1.2,
+          ease: EASE.out,
+          stagger: 0.08,
+          scrollTrigger: { trigger: el, start: "top 85%", once: true },
+        });
+        gsap.from(el.querySelectorAll("[data-sh-fade]"), {
+          opacity: 0,
+          y: 12,
+          duration: 1,
+          ease: EASE.out,
+          delay: 0.2,
+          scrollTrigger: { trigger: el, start: "top 85%", once: true },
+        });
+      }, el);
+    });
+    return () => {
+      alive = false;
+      ctx?.revert();
+    };
   }, []);
 
   return (

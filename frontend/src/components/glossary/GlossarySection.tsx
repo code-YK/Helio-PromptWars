@@ -15,7 +15,7 @@ export function GlossarySection() {
     : terms;
 
   return (
-    <section id="glossary" aria-labelledby="glossary-title" className="wrap scroll-mt-6 pt-28 md:pt-36">
+    <section id="glossary" aria-labelledby="glossary-title" className="wrap cv-auto scroll-mt-6 pt-28 md:pt-36">
       <SectionHead
         id="glossary"
         eyebrow="Words you'll meet"
@@ -56,7 +56,7 @@ export function GlossarySection() {
                   See also:{" "}
                   {t.related.map((r, i) => (
                     <span key={r}>
-                      <a href={`#g-${r}`} className="link-wipe text-muted hover:text-text">
+                      <a href={`#g-${r}`} className="link-wipe inline-block py-1 text-muted hover:text-text">
                         {map[r]?.term ?? r}
                       </a>
                       {i < t.related.length - 1 ? ", " : ""}
@@ -64,7 +64,7 @@ export function GlossarySection() {
                   ))}
                 </span>
               )}
-              <a href={t.source_url} target="_blank" rel="noreferrer" className="link-wipe mono text-[0.68rem] uppercase tracking-[0.06em] text-faint">
+              <a href={t.source_url} target="_blank" rel="noreferrer" className="link-wipe mono inline-block py-1.5 text-[0.68rem] uppercase tracking-[0.06em] text-faint">
                 NOAA page<span className="sr-only"> about {t.term} (opens in a new tab)</span>
               </a>
             </dd>

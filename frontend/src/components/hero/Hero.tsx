@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useLayoutEffect, useRef } from "react";
 import { brand } from "@/config/brand";
 import { useData } from "@/components/DataProvider";
-import { EASE, afterIntro, getGsap } from "@/lib/motion";
+import { afterIntro, loadGsap } from "@/lib/motion";
 import { utcHM } from "@/lib/time";
 
 const MagnetosphereCanvas = dynamic(() => import("./MagnetosphereCanvas"), { ssr: false });
@@ -60,29 +60,28 @@ export function Hero() {
         ? "Illustrative, not to scale. Speed and Kp are archived demo data from May 2024."
         : "Illustrative, not to scale. Speed and Kp are sample data.";
 
-  // Entrance only when the intro is playing; otherwise the hero is simply there (no flash, no hidden content).
+  // The hero is already laid out under the intro cover (as in the brief): the radial reveal is the
+  // entrance. Only the figure frame wipes open, so text is never hidden, faded or late for LCP.
   useLayoutEffect(() => {
     const el = root.current;
     if (!el || !document.documentElement.classList.contains("intro-pending")) return;
-    const { gsap } = getGsap();
-    const ctx = gsap.context(() => {
-      gsap.set(".line-inner", { yPercent: 108 });
-      gsap.set("[data-fade]", { opacity: 0, y: 16 });
-      gsap.set("[data-frame]", { clipPath: "inset(0 0 100% 0)" });
-      gsap.set("[data-nav] > div > *", { opacity: 0 });
-    }, document.body);
+    const frame = el.querySelector<HTMLElement>("[data-frame]");
+    if (!frame) return;
+    frame.style.clipPath = "inset(0 0 100% 0)";
     const off = afterIntro(() => {
-      ctx.add(() => {
-        const tl = gsap.timeline({ delay: 0.25 });
-        tl.to(".line-inner", { yPercent: 0, duration: 1.3, ease: EASE.out, stagger: 0.09 })
-          .to("[data-frame]", { clipPath: "inset(0 0 0% 0)", duration: 1.4, ease: "power3.inOut" }, 0.1)
-          .to("[data-fade]", { opacity: 1, y: 0, duration: 1, ease: EASE.out, stagger: 0.08 }, 0.45)
-          .to("[data-nav] > div > *", { opacity: 1, duration: 0.8, stagger: 0.06 }, 0.6);
-      });
+      void loadGsap().then(({ gsap }) =>
+        gsap.to(frame, {
+          clipPath: "inset(0 0 0% 0)",
+          duration: 1.4,
+          ease: "power3.inOut",
+          delay: 0.35,
+          onComplete: () => void (frame.style.clipPath = ""),
+        }),
+      );
     });
     return () => {
       off();
-      ctx.revert();
+      frame.style.clipPath = "";
     };
   }, []);
 

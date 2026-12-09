@@ -178,7 +178,7 @@ function Segmented<T extends string>({ value, options, onChange, label }: { valu
 
 function Toggle({ on, set, children, testid }: { on: boolean; set: (v: boolean) => void; children: React.ReactNode; testid: string }) {
   return (
-    <button type="button" role="switch" aria-checked={on} onClick={() => set(!on)} data-testid={testid} className="group inline-flex items-center gap-2.5 text-[0.9rem] text-muted hover:text-text">
+    <button type="button" role="switch" aria-checked={on} onClick={() => set(!on)} data-testid={testid} className="group inline-flex min-h-[2.75rem] items-center gap-2.5 text-[0.9rem] text-muted hover:text-text">
       <span className="relative inline-block h-[14px] w-[26px] border border-current">
         <span className={`absolute top-[2px] h-[8px] w-[8px] transition-all duration-300 ${on ? "left-[14px] bg-solar" : "left-[2px] bg-current"}`} />
       </span>

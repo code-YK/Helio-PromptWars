@@ -3,10 +3,17 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
+from dotenv import load_dotenv
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 DATA_DIR = BACKEND_DIR / "data"
+
+# Provider SDKs read keys such as GOOGLE_API_KEY from the process environment, so export .env
+# values there too (existing environment variables win). Keys never leave the backend.
+for _env in (BACKEND_DIR.parent / ".env", BACKEND_DIR / ".env"):
+    if _env.exists():
+        load_dotenv(_env, override=False)
 
 
 class Settings(BaseSettings):

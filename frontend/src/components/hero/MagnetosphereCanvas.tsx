@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { afterIntro } from "@/lib/motion";
 
 export interface MagnetoInputs {
   speed: number | null; // km/s
@@ -428,7 +429,13 @@ export default function MagnetosphereCanvas({ speed, density, kp, bz, flareLette
       syncCount();
       for (let i = 0; i < 40; i++) frame(last + 16 * (i + 1)); // settle particles around the boundary
     };
-    const update = () => (visible && document.visibilityState === "visible" ? start() : stop());
+    // nothing to see under the intro cover: hold the loop until the reveal
+    let revealed = false;
+    const update = () => (revealed && visible && document.visibilityState === "visible" ? start() : stop());
+    const offIntro = afterIntro(() => {
+      revealed = true;
+      update();
+    });
 
     layout();
     Object.assign(cur, target.current);
@@ -458,6 +465,7 @@ export default function MagnetosphereCanvas({ speed, density, kp, bz, flareLette
     const id = reduced ? window.setInterval(staticFrame, 60_000) : 0;
 
     return () => {
+      offIntro();
       stop();
       ro.disconnect();
       io.disconnect();

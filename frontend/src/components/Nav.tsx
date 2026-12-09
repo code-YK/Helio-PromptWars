@@ -60,12 +60,7 @@ export function Nav() {
           </ul>
         </nav>
         <div className="flex items-center gap-2">
-          <div className="hidden sm:block">
-            <StatusChip />
-          </div>
-          <div className="sm:hidden">
-            <StatusChip compact />
-          </div>
+          <StatusChip />
           <ThemeToggle />
           <button
             type="button"

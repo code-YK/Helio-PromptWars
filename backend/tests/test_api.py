@@ -101,3 +101,26 @@ def test_one_broken_product_degrades_one_card():
 
 def test_sample_view_has_no_stale_flags():
     assert not build_status(sample_view()).freshness.stale
+
+
+def test_rate_limit_key_uses_forwarded_ip_only_from_loopback():
+    from starlette.requests import Request
+
+    from app.main import client_key
+
+    def req(peer, xff=None):
+        headers = [(b"x-forwarded-for", xff.encode())] if xff else []
+        return Request({"type": "http", "client": (peer, 1234), "headers": headers})
+
+    assert client_key(req("127.0.0.1", "203.0.113.7")) == "203.0.113.7"
+    # a visitor-supplied first entry can't pick their own bucket: the proxy's appended entry wins
+    assert client_key(req("127.0.0.1", "6.6.6.6, 203.0.113.7")) == "203.0.113.7"
+    assert client_key(req("198.51.100.2", "203.0.113.7")) == "198.51.100.2"  # spoofed header ignored
+    assert client_key(req("127.0.0.1")) == "127.0.0.1"
+
+
+def test_explain_get_is_rule_only_and_unlimited(client):
+    for _ in range(15):
+        r = client.get("/api/explain", params={"mode": "demo"})
+        assert r.status_code == 200
+    assert r.json()["provenance"] == "explanation_rule"

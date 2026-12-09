@@ -1,0 +1,45 @@
+{
+  "data_mode": "demo",
+  "label": "Archived NOAA data from the May 2024 G5 geomagnetic storm",
+  "anchor_utc": "2024-05-11T00:44:37Z",
+  "window_start_utc": "2024-05-04T00:44:37Z",
+  "synthetic": false,
+  "built_at": "2026-12-09T18:22:01Z",
+  "alerts": {
+    "source": "Internet Archive snapshot of https://services.swpc.noaa.gov/products/alerts.json",
+    "snapshot": "2024-05-11T00:44:37Z",
+    "count": 178
+  },
+  "scales": {
+    "source": "Internet Archive snapshot of noaa-scales.json",
+    "snapshot": "2024-05-11T01:21:48Z"
+  },
+  "forecast_3day": {
+    "source": "NOAA SWPC 3-day forecast issued 2024 May 11 0030 UTC (NCEI archive)"
+  },
+  "kp": {
+    "source": "NOAA SWPC Daily Space Weather Indices (dayind.txt), Estimated Planetary K, NCEI archive",
+    "rows": 55,
+    "max": 9.0
+  },
+  "xrays": {
+    "source": "GOES-16 XRS L2 1-minute science data (xrsf-l2-avg1m v2-2-2), NOAA NCEI",
+    "rows": 10073,
+    "peak": {
+      "time_tag": "2024-05-06T06:35:00Z",
+      "satellite": 16,
+      "flux": 0.0004462861979845911,
+      "energy": "0.1-0.8nm"
+    }
+  },
+  "flares": {
+    "source": "NOAA SWPC Solar Event Reports (events.txt) XRA lines, NCEI archive",
+    "rows": 88
+  },
+  "wind": {
+    "source": "NASA/GSFC OMNI 1-minute (SPDF), solar wind time-shifted to the bow-shock nose; built from DSCOVR/ACE/Wind measurements",
+    "rows": 8690,
+    "speed_max": 805.5,
+    "bz_min": -47.85
+  }
+}

@@ -1,0 +1,33 @@
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# node / next
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# llm caches
+backend/.cache/
+llm_cache*.json
+.langchain*
+
+# test output
+frontend/test-results/
+frontend/playwright-report/
+docs/screenshots/_tmp/
+
+# os
+.DS_Store
+Thumbs.db

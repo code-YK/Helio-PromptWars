@@ -1,0 +1,4 @@
+* text=auto eol=lf
+backend/data/samples/** -text
+backend/data/demo/** -text
+*.png binary

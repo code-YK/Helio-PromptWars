@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function Classroom() {
   return (
     <Shell>
-      <header className="wrap pb-4 pt-10 md:pt-16">
+      <header className="wrap display-box pb-4 pt-10 md:pt-16">
         <p className="eyebrow mb-6">For teachers and students</p>
         <h1 className="display">
           <span className="line-mask">

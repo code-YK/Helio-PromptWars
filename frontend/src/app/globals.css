@@ -140,16 +140,17 @@ a {
   color: var(--muted);
 }
 
+/* The display headline is sized from the column it sits in (container query units), not the
+   viewport: its longest line ("eight minutes ago.") is ~7.96em wide, so 12cqi (= width / 8.33)
+   always fits on one line, at any viewport, sidebar width or OS display scaling. */
+.display-box {
+  container-type: inline-size;
+}
 .display {
   font-weight: 500;
   letter-spacing: -0.045em;
   line-height: 0.9;
-  font-size: clamp(2.5rem, 11.3vw, 4.5rem);
-}
-@media (min-width: 1024px) {
-  .display {
-    font-size: clamp(4rem, 7.15vw, 7.6rem);
-  }
+  font-size: clamp(2.5rem, 12cqi, 7.6rem);
 }
 @media (min-width: 640px) {
   .display .line-inner {

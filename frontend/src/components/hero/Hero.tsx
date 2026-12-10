@@ -26,7 +26,7 @@ function ScaleLedger() {
   const cur = status?.scales?.current;
   if (!cur) return null;
   return (
-    <a href="#live" className="group hidden border-t border-line pt-4 lg:block" data-fade>
+    <a href="#live" className="group hidden border-t border-line pt-4 xl:block" data-fade>
       <span className="eyebrow mb-3 block">NOAA scales now · {utcHM(status?.scales?.issued_at)}</span>
       <span className="mono flex flex-wrap gap-x-8 gap-y-2 text-[0.82rem]">
         {(["R", "S", "G"] as const).map((k) => {
@@ -95,9 +95,9 @@ export function Hero() {
 
   return (
     <section ref={root} aria-labelledby="hero-title" className="wrap pb-10 pt-6 md:pb-16 md:pt-10">
-      <div className="grid items-stretch gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:gap-12 2xl:grid-cols-[minmax(0,1fr)_minmax(0,34rem)]">
-        <div className="flex flex-col gap-12">
-          <div className="lg:my-auto">
+      <div className="grid items-stretch gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] xl:gap-12 2xl:grid-cols-[minmax(0,1fr)_minmax(0,32rem)]">
+        <div className="display-box flex flex-col gap-12">
+          <div className="xl:my-auto">
             <p className="eyebrow mb-8 md:mb-12" data-fade>
               For students, teachers and the curious
             </p>
@@ -133,7 +133,7 @@ export function Hero() {
           <ScaleLedger />
         </div>
 
-        <figure data-frame className="relative flex min-h-[26rem] flex-col border border-line lg:min-h-0 lg:h-[min(76vh,52rem)]">
+        <figure data-frame className="relative flex min-h-[26rem] flex-col border border-line md:min-h-[32rem] xl:min-h-0 xl:h-[min(76vh,52rem)]">
           <div className="mono flex items-center justify-between gap-4 border-b border-line px-4 py-3 text-[0.68rem] uppercase tracking-[0.08em]">
             <span className="text-muted">Fig. 1 — Sun to Earth</span>
             <span className="hidden gap-4 sm:flex" aria-label="Values driving the illustration">

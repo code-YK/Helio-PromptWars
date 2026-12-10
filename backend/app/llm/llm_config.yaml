@@ -1,27 +1,40 @@
-# LLM configuration. Swapping provider = edit `provider`/`model`/`api_key_env` here
-# and install that provider's LangChain package (see `providers` in factory.py).
-# Never put a key in this file: `api_key_env` is the NAME of the environment variable.
+# LLM configuration. Swapping provider = edit the active block below and install that provider's
+# LangChain package (see PROVIDERS in factory.py). Never put a key in this file: `api_key_env` is
+# the NAME of the environment variable that holds the key (set it on the backend host only).
 
-provider: google_genai          # google_genai | anthropic | openai | ollama | fake
-model: gemini-2.5-flash
-api_key_env: GOOGLE_API_KEY
+# ---- active: Groq, OpenAI's open-weight gpt-oss ---------------------------------------------
+provider: groq                  # uv add langchain-groq (already in pyproject)
+model: openai/gpt-oss-120b      # or openai/gpt-oss-20b: faster and cheaper, slightly weaker
+api_key_env: GROQ_API_KEY
 temperature: 0.2
-max_output_tokens: 900
-timeout_s: 12
+# gpt-oss is a reasoning model: this budget covers its hidden reasoning AND the answer,
+# so it is larger than the visible output needs. Keep reasoning_effort low for latency.
+max_output_tokens: 2000
+reasoning_effort: low
+structured_method: json_schema  # Groq supports JSON-schema structured output for gpt-oss
+timeout_s: 15
 max_retries: 1
 
 tasks:
   explain:
     temperature: 0.2
-    max_output_tokens: 900
+    max_output_tokens: 2000
   chat:
     temperature: 0.1
-    max_output_tokens: 500
+    max_output_tokens: 1200
   translate:
     temperature: 0.0
-    max_output_tokens: 500
+    max_output_tokens: 1200
 
-# Example swaps (uncomment one block, install the package, set the key):
+# ---- Gemini (kept; to switch back, replace the active top-level keys with these) ----------------
+# provider: google_genai        # langchain-google-genai (already in pyproject)
+# model: gemini-2.5-flash
+# api_key_env: GOOGLE_API_KEY
+# max_output_tokens: 900
+# reasoning_effort: ""          # not used by Gemini
+# structured_method: ""         # provider default
+#
+# ---- other providers ----------------------------------------------------------------------------
 # provider: anthropic           # uv add langchain-anthropic
 # model: claude-sonnet-5
 # api_key_env: ANTHROPIC_API_KEY

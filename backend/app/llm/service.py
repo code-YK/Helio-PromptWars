@@ -81,7 +81,7 @@ async def explain_ai(rule: Explanation, *, target_id: str, event_type: str, leve
         "items": "\n".join(f"{i.impact_id}: {i.text}" for i in rule.items),
     }
     try:
-        out: ExplainOut = await run_structured("explain", model, ExplainOut, inputs, tc.timeout_s + 2)
+        out: ExplainOut = await run_structured("explain", model, ExplainOut, inputs, tc.timeout_s + 2, tc.structured_method)
     except Exception as exc:  # noqa: BLE001 - timeout, quota, outage, parse failure: all fall back
         log.info("explain fallback (model error): %s: %s", type(exc).__name__, exc)
         return _fallback(rule, lang, audience)
@@ -108,7 +108,7 @@ async def explain_ai(rule: Explanation, *, target_id: str, event_type: str, leve
     return exp
 
 
-async def chat_ai(question: str, items: list[ContextItem], lang: str, enabled: bool) -> ChatReply:
+async def chat_ai(question: str, items: list[ContextItem], lang: str, enabled: bool, mode_note: str | None = None) -> ChatReply:
     """Reword an answer from the retrieved context. Deterministic answer on any problem."""
     base = deterministic_answer(question, items)
     if not enabled or not items:
@@ -121,7 +121,7 @@ async def chat_ai(question: str, items: list[ContextItem], lang: str, enabled: b
     try:
         out: ChatOut = await run_structured("chat", model, ChatOut,
                                             {"language": LANGUAGE.get(lang, "English"), "context": context, "question": question},
-                                            tc.timeout_s + 2)
+                                            tc.timeout_s + 2, tc.structured_method)
     except Exception as exc:  # noqa: BLE001
         log.info("chat fallback (model error): %s", exc)
         return base
@@ -135,7 +135,11 @@ async def chat_ai(question: str, items: list[ContextItem], lang: str, enabled: b
         log.info("chat fallback (validator): %s %s", verdict.problems, out.source_ids)
         return base
     used = [i for i in items if i.id in set(out.source_ids)]
-    return ChatReply(kind="answer", answer=out.answer.strip(), provenance="explanation_ai", label=AI_LABEL,
+    answer = out.answer.strip()
+    # the model may drop "not current conditions": restate it in code whenever snapshot data was used
+    if mode_note and any(i.id.startswith(("snapshot:", "meaning:")) for i in used):
+        answer = f"{mode_note} {answer}"
+    return ChatReply(kind="answer", answer=answer, provenance="explanation_ai", label=AI_LABEL,
                      sources=[ChatSource(id=i.id, label=i.label, url=i.url) for i in used])
 
 

@@ -33,6 +33,8 @@ class TaskConfig:
     max_output_tokens: int
     timeout_s: float
     max_retries: int
+    reasoning_effort: str | None = None  # reasoning models (e.g. gpt-oss): low | medium | high
+    structured_method: str | None = None  # with_structured_output method, e.g. json_schema; None = provider default
 
     @property
     def model_id(self) -> str:
@@ -56,6 +58,8 @@ def task_config(task: str, cfg: dict[str, Any] | None = None) -> TaskConfig:
         max_output_tokens=int(base.get("max_output_tokens", 800)),
         timeout_s=float(base.get("timeout_s", 12)),
         max_retries=int(base.get("max_retries", 1)),
+        reasoning_effort=base.get("reasoning_effort") or None,
+        structured_method=base.get("structured_method") or None,
     )
 
 
@@ -93,6 +97,22 @@ def _openai(tc: TaskConfig) -> BaseChatModel:
                timeout=tc.timeout_s, max_retries=tc.max_retries)
 
 
+def _groq(tc: TaskConfig) -> BaseChatModel:
+    cls = _import("langchain_groq", "ChatGroq")
+    kwargs: dict[str, Any] = {
+        "model": tc.model,
+        "api_key": _key(tc),
+        "temperature": tc.temperature,
+        # for reasoning models this budget covers reasoning + answer, so keep headroom in the config
+        "max_tokens": tc.max_output_tokens,
+        "timeout": tc.timeout_s,
+        "max_retries": tc.max_retries,
+    }
+    if tc.reasoning_effort:
+        kwargs["reasoning_effort"] = tc.reasoning_effort
+    return cls(**kwargs)
+
+
 def _ollama(tc: TaskConfig) -> BaseChatModel:
     cls = _import("langchain_ollama", "ChatOllama")
     return cls(model=tc.model, temperature=tc.temperature, num_predict=tc.max_output_tokens)
@@ -105,6 +125,7 @@ def _fake(tc: TaskConfig) -> BaseChatModel:
 
 PROVIDERS: dict[str, Callable[[TaskConfig], BaseChatModel]] = {
     "google_genai": _google,
+    "groq": _groq,
     "anthropic": _anthropic,
     "openai": _openai,
     "ollama": _ollama,

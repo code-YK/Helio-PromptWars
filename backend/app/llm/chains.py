@@ -51,19 +51,26 @@ def parse_json(text: str, schema: type[T]) -> T:
     return schema.model_validate(json.loads(cleaned[start : end + 1]))
 
 
-def _structured(model: BaseChatModel, schema: type[T]) -> Any | None:
+def _structured(model: BaseChatModel, schema: type[T], method: str | None) -> Any | None:
     try:
-        return model.with_structured_output(schema)
+        return model.with_structured_output(schema, method=method) if method else model.with_structured_output(schema)
     except (NotImplementedError, AttributeError, TypeError, ValueError):
         return None
 
 
-async def run_structured(name: str, model: BaseChatModel, schema: type[T], inputs: dict[str, Any], timeout_s: float) -> T:
+async def run_structured(
+    name: str, model: BaseChatModel, schema: type[T], inputs: dict[str, Any], timeout_s: float, method: str | None = None
+) -> T:
     p = prompt(name)
-    structured = _structured(model, schema)
+    structured = _structured(model, schema, method)
     if structured is not None:
-        out = await asyncio.wait_for((p | structured).ainvoke(inputs), timeout_s)
-        return out if isinstance(out, schema) else schema.model_validate(out)
+        try:
+            out = await asyncio.wait_for((p | structured).ainvoke(inputs), timeout_s)
+            return out if isinstance(out, schema) else schema.model_validate(out)
+        except (TimeoutError, asyncio.TimeoutError):
+            raise
+        except Exception:  # noqa: BLE001 - provider's structured mode failed; try plain JSON below
+            pass
 
     chain = p | model | StrOutputParser()
     text = await asyncio.wait_for(chain.ainvoke(inputs), timeout_s)

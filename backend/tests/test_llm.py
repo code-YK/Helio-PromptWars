@@ -273,3 +273,56 @@ def test_chat_endpoint_refuses_without_model():
         assert ok["kind"] == "answer" and ok["sources"][0]["id"] == "glossary:bz"
         nf = c.post("/api/chat", json={"question": "what about sunspots on Mars magnet", "mode": "demo"}).json()
         assert nf["kind"] in ("answer", "not_found")
+
+
+# ---------------------------------------------------------------- groq provider
+
+
+def test_groq_builder_from_config(monkeypatch):
+    monkeypatch.setenv("GROQ_TEST_KEY", "gsk_dummy_not_real")
+    cfg = {"provider": "groq", "model": "openai/gpt-oss-120b", "api_key_env": "GROQ_TEST_KEY", "max_output_tokens": 2000,
+           "reasoning_effort": "low", "structured_method": "json_schema", "timeout_s": 15}
+    model, tc = build_chat_model("explain", cfg)
+    assert type(model).__name__ == "ChatGroq"
+    assert model.model_name == "openai/gpt-oss-120b" and model.reasoning_effort == "low" and model.max_tokens == 2000
+    assert tc.structured_method == "json_schema" and tc.model_id == "groq:openai/gpt-oss-120b"
+
+
+def test_active_config_is_groq_and_gemini_still_resolves(monkeypatch):
+    from app.llm.factory import load_config
+
+    tc = task_config("explain", load_config())
+    assert tc.provider == "groq" and tc.api_key_env == "GROQ_API_KEY"
+    monkeypatch.setenv("GOOGLE_TEST_KEY", "dummy")
+    model, _ = build_chat_model("explain", {"provider": "google_genai", "model": "gemini-2.5-flash", "api_key_env": "GOOGLE_TEST_KEY"})
+    assert type(model).__name__ == "ChatGoogleGenerativeAI"
+
+
+async def test_structured_failure_falls_through_to_json():
+    from app.llm.chains import ExplainOut, run_structured
+
+    class Flaky(GenericFakeChatModel):
+        def with_structured_output(self, schema, **kw):
+            from langchain_core.runnables import RunnableLambda
+
+            def boom(_):
+                raise RuntimeError("json_schema not supported here")
+
+            return RunnableLambda(boom)
+
+    good = json.dumps({"summary": "ok G3", "items": []})
+    m = Flaky(messages=iter([AIMessage(good)]))
+    out = await run_structured("explain", m, ExplainOut, {
+        "language": "English", "audience_style": "x", "event_type": "x", "level_code": "G3", "level_name": "Strong",
+        "issue_time": "x", "source": "x", "rule_summary": "x", "items": "",
+    }, 5, "json_schema")
+    assert out.summary == "ok G3"
+
+
+async def test_chat_ai_restates_demo_caveat(fake_llm):
+    responses, _ = fake_llm
+    st = build_status(demo_view())
+    items = retrieve("What does the current G level mean?", st)
+    responses.append(json.dumps({"answer": "G4 means severe geomagnetic conditions.", "source_ids": ["snapshot:scales"], "found": True}))
+    r = await llm.chat_ai("What does the current G level mean?", items, "en", True, "(Demo data, archived May 2024, not current conditions.)")
+    assert r.answer.startswith("(Demo data") and r.provenance == "explanation_ai"

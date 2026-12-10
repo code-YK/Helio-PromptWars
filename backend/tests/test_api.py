@@ -124,3 +124,26 @@ def test_explain_get_is_rule_only_and_unlimited(client):
         r = client.get("/api/explain", params={"mode": "demo"})
         assert r.status_code == 200
     assert r.json()["provenance"] == "explanation_rule"
+
+
+def test_proxy_secret_trust_and_ai_gate(client, monkeypatch):
+    from starlette.requests import Request
+
+    from app import main
+
+    monkeypatch.setattr(main.settings, "proxy_secret", "s3cret")
+
+    def req(peer, headers):
+        return Request({"type": "http", "client": (peer, 1), "headers": [(k.encode(), v.encode()) for k, v in headers.items()]})
+
+    good = {"x-helio-proxy-secret": "s3cret", "x-helio-client-ip": "203.0.113.9"}
+    assert main.client_key(req("10.1.2.3", good)) == "203.0.113.9"
+    # wrong secret: forwarded IP ignored, keyed by peer
+    assert main.client_key(req("10.1.2.3", {**good, "x-helio-proxy-secret": "nope"})) == "10.1.2.3"
+
+    body = {"question": "What is Bz?", "mode": "demo"}
+    assert client.post("/api/chat", json=body).status_code == 403
+    assert client.post("/api/chat", json=body, headers=good).status_code == 200
+    assert client.post("/api/explain", json={"mode": "demo", "audience": "child"}).status_code == 403
+    # reviewed rule text stays public
+    assert client.get("/api/explain", params={"mode": "demo"}).status_code == 200

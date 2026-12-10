@@ -147,7 +147,7 @@ def main() -> None:
     w("## 12. Things that are data, not wording\n")
     w("- [ ] Thresholds in `backend/app/scales.py`: R1–R5 = M1, M5, X1, X10, X20; S1–S5 = 10, 100, 1e3, 1e4, 1e5 pfu (≥10 MeV); G1–G5 = Kp 5–9, with 5- (4.67) counting as G1 as in NOAA's forecast tables.")
     w("- [ ] Demo dataset sources and anchor time in `backend/data/demo/manifest.json` (see DECISIONS.md, Phase 0).")
-    w("- [ ] Default LLM model name in `backend/app/llm/llm_config.yaml` is still current (only matters with the AI layer on).")
+    w("- [ ] LLM model in `backend/app/llm/llm_config.yaml` (Groq `openai/gpt-oss-120b`) is still offered by Groq (only matters with the AI layer on).")
 
     (ROOT / "REVIEW.md").write_text("\n".join(out) + "\n", encoding="utf-8")
     print(f"wrote REVIEW.md ({len(out)} lines)")

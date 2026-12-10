@@ -6,6 +6,7 @@ Run:  uv run uvicorn app.main:app --reload --port 8000
 from __future__ import annotations
 
 import asyncio
+import hmac
 import logging
 from contextlib import asynccontextmanager
 from typing import Literal
@@ -35,15 +36,36 @@ settings = get_settings()
 _LOOPBACK = {"127.0.0.1", "::1", "localhost"}
 
 
+def from_frontend(request: StarletteRequest) -> bool:
+    """True when the request carries the shared proxy secret (set only by the Next.js server)."""
+    secret = settings.proxy_secret
+    got = request.headers.get("x-helio-proxy-secret", "")
+    return bool(secret) and hmac.compare_digest(got.encode(), secret.encode())
+
+
 def client_key(request: StarletteRequest) -> str:
-    """Rate-limit key. Behind the local Next.js proxy every request arrives from loopback, so use the
-    address the proxy appended: the *last* X-Forwarded-For entry. Earlier entries come from the
-    visitor and are ignored, and so is the header on any request not from the local proxy."""
+    """Rate-limit key, i.e. which visitor this is.
+
+    Deployed: the Next.js server forwards the visitor IP in x-helio-client-ip together with the shared
+    secret; we trust it only when the secret matches. Local dev without a secret: the Next dev server
+    is on loopback and appends the visitor to X-Forwarded-For, so use the *last* entry (earlier entries
+    are visitor-supplied). Anything else is keyed by the direct peer address.
+    """
+    if from_frontend(request):
+        ip = request.headers.get("x-helio-client-ip", "").strip()
+        if ip:
+            return ip
     peer = get_remote_address(request)
     xff = request.headers.get("x-forwarded-for")
     if peer in _LOOPBACK and xff:
         return xff.split(",")[-1].strip() or peer
     return peer
+
+
+def require_frontend(request: StarletteRequest) -> None:
+    """With HELIO_PROXY_SECRET set, AI endpoints only serve requests relayed by the frontend server."""
+    if settings.proxy_secret and not from_frontend(request):
+        raise HTTPException(403, "AI endpoints are only available through the Helio website.")
 
 
 limiter = Limiter(key_func=client_key)
@@ -181,6 +203,7 @@ async def explain_rule_only(
 @app.post("/api/explain", response_model=Explanation)
 @limiter.limit(settings.rate_limit_ai)
 async def explain(request: Request, body: ExplainRequest) -> Explanation:
+    require_frontend(request)
     view = await get_view(body.mode)
     tgt = services.resolve_target(view, body.alert_id, body.scale, body.level)
     rule = services.explain_rule(tgt.alert, tgt.scale, tgt.level, body.audience, body.lang)
@@ -208,12 +231,14 @@ class ChatRequest(BaseModel):
 @app.post("/api/chat", response_model=ChatReply)
 @limiter.limit(settings.rate_limit_ai)
 async def chat(request: Request, body: ChatRequest) -> ChatReply:
+    require_frontend(request)
     intent = prefilter(body.question)
     if intent:
         return refusal(intent)  # fixed text, no model call
     status = services.build_status(await get_view(body.mode))
     items = retrieve(body.question, status)
-    reply = await llm.chat_ai(body.question, items, body.lang, settings.llm_enabled)
+    note = None if status.data_mode == "live" else f"({status.mode_label}, not current conditions.)"
+    reply = await llm.chat_ai(body.question, items, body.lang, settings.llm_enabled, note)
     if body.lang != "en" and reply.provenance != "explanation_ai":
         translated = await llm.translate_ai(reply.answer, body.lang, settings.llm_enabled)
         if translated:

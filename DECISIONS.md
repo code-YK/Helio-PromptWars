@@ -145,3 +145,17 @@ The SWPC FTP host (`ftp.swpc.noaa.gov`) timed out from here; NCEI mirrors the sa
 - **Copy fix:** the demo banner said "archived NOAA measurements", but the demo solar wind is NASA OMNI. It now says "NOAA (and NASA solar wind)".
 - **REVIEW.md is generated** by `backend/scripts/make_review.py` from the same YAML the API serves, plus the fixed UI and code strings: 182 checklist items.
 - **Docker:** Dockerfiles and `docker-compose.yml` are provided but were not run (Docker isn't installed in this environment).
+
+## After phase 7 — Groq provider and deployment
+
+- **Groq is the active LLM provider** (`provider: groq`, `openai/gpt-oss-120b`, key `GROQ_API_KEY`), because there are no Gemini credits. Gemini stays in `factory.py` and as a commented block in `llm_config.yaml`. Adding it took one builder function in `factory.py`, a config edit and `langchain-groq`, which shows the abstraction holds.
+- **gpt-oss is a reasoning model.** Groq counts hidden reasoning tokens inside `max_tokens`, so the budget is 2000 (explain) and 1200 (chat/translate), with `reasoning_effort: low` for latency. Structured output uses `method: json_schema` (`structured_method` in config). If a provider's structured mode errors for any reason other than a timeout, the chain now falls through to plain JSON parsing with one retry instead of giving up.
+- **Live check** (demo data, 2026-12-10): explain for child/en, ham/en, student/hi, plus two chat questions; 0.6–2.6 s each, all passed the validator. Two findings:
+  - Chat answers about "current" levels in demo mode dropped the context's "not current conditions" caveat, so the backend now restates it in code whenever a snapshot item was used.
+  - The Hindi summary added an unsupported phrase ("moderate to strong magnetic activity") that no lexical validator can catch, which is why Hindi needs the fluent review in REVIEW.md.
+- **No shared root `.env`.** On Render and Vercel each service has its own environment, so the backend now loads only `backend/.env` (local dev) and the frontend uses `frontend/.env.local`. Each has its own `.env.example`. Keys live only on the backend.
+- **Proxy secret for deployment.** Once deployed, requests reach the backend from Vercel/Render infrastructure, not loopback, so per-visitor rate limits would collapse into one bucket, and anyone could call the Render URL directly and spend the Groq quota.
+  - `frontend/src/proxy.ts` (Next 16's renamed middleware) adds `x-helio-client-ip` and `x-helio-proxy-secret` to `/api/*` requests before the rewrite.
+  - The backend trusts the forwarded IP only on a constant-time secret match.
+  - With `HELIO_PROXY_SECRET` set, `POST /api/explain` and `/api/chat` return 403 unless the request came through the site. GET endpoints (NOAA data, rule text) stay public.
+- `render.yaml` is a blueprint for the API: `uv sync --frozen`, `$PORT`, health check, secrets as `sync: false`. Header propagation through the deployed rewrite has not been observed yet; the README gives a two-step post-deploy check.

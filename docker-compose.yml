@@ -2,7 +2,7 @@ services:
   backend:
     build: ./backend
     env_file:
-      - path: .env
+      - path: backend/.env
         required: false
     environment:
       HELIO_CORS_ORIGINS: http://localhost:3000
@@ -12,6 +12,9 @@ services:
       context: ./frontend
       args:
         HELIO_API_BASE: http://backend:8000
+    env_file:
+      - path: frontend/.env.local
+        required: false
     environment:
       HELIO_API_BASE: http://backend:8000
     ports: ["3000:3000"]

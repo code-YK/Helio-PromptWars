@@ -1,0 +1,26 @@
+# Render Blueprint for the Helio API (frontend is deployed separately, e.g. on Vercel).
+# New > Blueprint > pick this repo. Secrets marked sync:false are entered in the dashboard.
+services:
+  - type: web
+    name: helio-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install uv && uv sync --frozen --no-dev
+    startCommand: uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: HELIO_DEFAULT_DATA_MODE
+        value: live
+      - key: HELIO_CORS_ORIGINS
+        sync: false          # your frontend URL, e.g. https://helio.vercel.app
+      - key: HELIO_PROXY_SECRET
+        sync: false          # same value as the frontend's HELIO_PROXY_SECRET
+      - key: HELIO_LLM_ENABLED
+        value: "true"
+      - key: GROQ_API_KEY
+        sync: false
+      - key: LANGSMITH_TRACING
+        value: "false"

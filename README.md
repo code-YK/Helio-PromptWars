@@ -33,13 +33,25 @@ Open <http://localhost:3000>. The intro plays once per browser session; press an
 ### Optional: the AI layer
 
 Off unless you turn it on. With it off, every explanation is the reviewed rule text.
+The active provider is **Groq, running OpenAI's open-weight `openai/gpt-oss-120b`**; Gemini is kept in the config as a one-block switch.
 
 ```bash
-cp .env.example .env        # then set HELIO_LLM_ENABLED=true and GOOGLE_API_KEY=...
+cp backend/.env.example backend/.env      # then set HELIO_LLM_ENABLED=true and GROQ_API_KEY=...
 ```
 
 To **swap provider**, edit `backend/app/llm/llm_config.yaml` (`provider`, `model`, `api_key_env`) and install that
 provider's package, e.g. `cd backend && uv add langchain-anthropic`. Nothing else changes.
+
+### Environment files
+
+Each service has its own environment; there is no shared root `.env`.
+
+| Service | Local dev | Deployed |
+|---|---|---|
+| backend | `backend/.env` (from `backend/.env.example`) | Render → Environment |
+| frontend | `frontend/.env.local` (from `frontend/.env.example`) | Vercel/Render → Environment Variables |
+
+The only value both sides share is `HELIO_PROXY_SECRET`. API keys live on the backend only.
 
 ### Tests
 
@@ -53,6 +65,24 @@ cd frontend && npx playwright test           # 16 smoke tests (desktop + mobile)
 ```bash
 docker compose up --build    # API on :8000, web on :3000 (written but not run: Docker was not available while building)
 ```
+
+## Deploy (frontend on Vercel, backend on Render)
+
+1. **Backend on Render**: New → Blueprint → this repo (uses `render.yaml`: root `backend/`, `uv sync`, health check
+   `/api/health`). In the dashboard set `GROQ_API_KEY`, `HELIO_PROXY_SECRET` (a long random string) and
+   `HELIO_CORS_ORIGINS` (your frontend URL).
+2. **Frontend on Vercel**: import the repo with root directory `frontend/`. Set `HELIO_API_BASE=https://<api>.onrender.com`
+   and the same `HELIO_PROXY_SECRET`. `HELIO_API_BASE` must be present **at build time**: the `/api` rewrite is compiled
+   into the build, so redeploy after changing it.
+3. **Check after deploy:**
+   - `curl -X POST https://<api>.onrender.com/api/chat -H 'Content-Type: application/json' -d '{"question":"What is Bz?"}'`
+     should return **403**, because direct calls can't spend your Groq quota.
+   - The same question in the site's Ask drawer should answer.
+
+How the two talk: the browser only ever calls the frontend's own `/api/*`. `src/proxy.ts` adds the visitor's IP and the
+shared secret, and the rewrite forwards to Render. The backend trusts that IP only when the secret matches, which gives
+real per-visitor rate limits. Render's free plan sleeps when idle: the first visit after a nap can take ~30–60 s for the
+API, and the page shows "Connecting" until data arrives.
 
 ## Architecture
 
@@ -111,7 +141,7 @@ Before a demo, work through **[REVIEW.md](REVIEW.md)** (every safety-relevant st
 ## Status and known limits
 
 - **Lighthouse** (production build): desktop home 100/100/100/100; mobile home performance 81–88 (simulated slow-4G, observed LCP ≈ 0.4 s, CLS 0) with accessibility, best practices and SEO at 100; classroom (mobile) 97/100/100/100. DECISIONS.md lists what was done and what is left.
-- The **AI path** is tested end to end with a fake chat model. A real Gemini call was not run while building (no key).
+- The **AI path** is tested with a fake chat model, and was run live on Groq `openai/gpt-oss-120b` for explain (child, ham, Hindi) and chat: 0.6–2.6 s, all passing the validator. Gemini has not been called live (no credits).
 - The **Hindi** banned-phrase list and any Hindi AI output need a fluent reviewer. Without AI, Hindi falls back to reviewed English text and says so.
 - Live solar wind for the 3-day and 7-day windows comes from NOAA's propagated solar wind product; the older `/products/solar-wind/*` paths are retired.
 

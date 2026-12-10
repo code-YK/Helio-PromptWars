@@ -5,6 +5,8 @@ import { defineConfig, devices } from "@playwright/test";
 export default defineConfig({
   testDir: "./e2e",
   timeout: 45_000,
+  // the dev server compiles routes on first hit; give data-driven assertions room
+  expect: { timeout: 10_000 },
   retries: 0,
   use: { baseURL: "http://localhost:3000", trace: "retain-on-failure" },
   projects: [

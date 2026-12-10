@@ -159,3 +159,11 @@ The SWPC FTP host (`ftp.swpc.noaa.gov`) timed out from here; NCEI mirrors the sa
   - The backend trusts the forwarded IP only on a constant-time secret match.
   - With `HELIO_PROXY_SECRET` set, `POST /api/explain` and `/api/chat` return 403 unless the request came through the site. GET endpoints (NOAA data, rule text) stay public.
 - `render.yaml` is a blueprint for the API: `uv sync --frozen`, `$PORT`, health check, secrets as `sync: false`. Header propagation through the deployed rewrite has not been observed yet; the README gives a two-step post-deploy check.
+
+## Submission size
+
+- The challenge requires a repository under 10 MB; the first version was 16.2 MB of files, mostly raw NOAA JSON.
+- **Raw snapshots are now stored gzipped** (`data/samples/*.gz`, `data/demo/*.gz`). `app/snapshots.py` writes them deterministically (`mtime=0`) and reads `.gz` transparently. Decompressed bytes are identical to what NOAA or the archive served, checked when converting. 12.65 MB became 1.62 MB.
+- **Phase screenshots are WebP** (2.49 MB became 0.81 MB). LinkedIn post images are git-ignored.
+- **Tests pin their own settings** in `conftest.py`, so a developer's `backend/.env` (e.g. a proxy secret) can't change results.
+- **History was rewritten once** (with the owner's approval, using `git filter-repo`) to drop the old uncompressed blobs from past commits. All 15 commits and their messages are kept, and the final tree is byte-identical. Fresh clone: 10.4 MB became 6.5 MB. Side effect: commits before the gzip change no longer contain sample/demo data files, so sample and demo modes only work from that commit on.

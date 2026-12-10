@@ -19,6 +19,7 @@ from typing import Any
 from .cache import ProductCache, decode
 from .config import DATA_DIR
 from .models import DataMode, ProductFreshness
+from .snapshots import read_snapshot
 from .sources.noaa import PRODUCTS
 from .timeutil import iso_z, now_utc, parse_utc
 
@@ -47,10 +48,10 @@ def _load_dir(name: str) -> tuple[dict[str, Any], dict[str, Any]]:
     manifest = json.loads((d / "manifest.json").read_text()) if (d / "manifest.json").exists() else {}
     payloads: dict[str, Any] = {}
     for key, product in PRODUCTS.items():
-        p = d / product.filename
-        if p.exists():
+        raw = read_snapshot(d / product.filename)
+        if raw is not None:
             try:
-                payloads[key] = decode(key, p.read_bytes())
+                payloads[key] = decode(key, raw)
             except (ValueError, UnicodeDecodeError):
                 continue
     return payloads, manifest

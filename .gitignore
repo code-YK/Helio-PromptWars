@@ -31,3 +31,7 @@ docs/screenshots/_tmp/
 # os
 .DS_Store
 Thumbs.db
+
+# post assets, not part of the project
+docs/linkedin/
+/image.png

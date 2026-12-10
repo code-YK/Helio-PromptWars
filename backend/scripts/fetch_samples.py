@@ -15,6 +15,7 @@ from pathlib import Path
 import httpx
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from app.snapshots import write_snapshot  # noqa: E402
 from app.sources.noaa import PRODUCTS, SWPC_BASE  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[1] / "data" / "samples"
@@ -33,11 +34,11 @@ def main() -> None:
                 print(f"FAIL {key}: {exc}")
                 manifest[key] = {"url": url, "ok": False, "error": str(exc)}
                 continue
-            (OUT / product.filename).write_bytes(r.content)
+            write_snapshot(OUT / product.filename, r.content)
             manifest[key] = {
                 "url": url,
                 "ok": True,
-                "file": product.filename,
+                "file": product.filename + ".gz",
                 "bytes": len(r.content),
                 "fetched_at": datetime.now(UTC).isoformat(timespec="seconds"),
             }

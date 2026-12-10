@@ -26,6 +26,9 @@ from pathlib import Path
 import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from app.snapshots import write_snapshot  # noqa: E402
+
 OUT = ROOT / "data" / "demo"
 RAW = ROOT / ".cache" / "demo_raw"  # large downloads, not committed
 
@@ -76,7 +79,7 @@ def days() -> list[datetime]:
 def build_alerts(manifest: dict) -> None:
     raw = get(WAYBACK.format(ts="20240511004437", path="/products/alerts.json"), "alerts.json")
     data = json.loads(raw)
-    (OUT / "alerts.json").write_bytes(raw)
+    write_snapshot(OUT / "alerts.json", raw)
     manifest["alerts"] = {
         "source": "Internet Archive snapshot of https://services.swpc.noaa.gov/products/alerts.json",
         "snapshot": "2024-05-11T00:44:37Z",
@@ -97,7 +100,7 @@ def build_scales(manifest: dict) -> None:
             raise RuntimeError(f"closest snapshot {ts} too far from anchor")
         raw = get(WAYBACK.format(ts=ts, path="/products/noaa-scales.json"), "noaa-scales.json")
         json.loads(raw)
-        (OUT / "noaa-scales.json").write_bytes(raw)
+        write_snapshot(OUT / "noaa-scales.json", raw)
         manifest["scales"] = {"source": "Internet Archive snapshot of noaa-scales.json", "snapshot": iso(snap_time)}
     except Exception as exc:  # noqa: BLE001
         print(f"scales snapshot unavailable: {exc}")
@@ -110,7 +113,7 @@ def build_scales(manifest: dict) -> None:
 
 def build_forecast(manifest: dict) -> None:
     raw = get(f"{NCEI_DAILY}/3day_forecast/2024/05/202405110030three_day_forecast.txt", "3day.txt")
-    (OUT / "3-day-forecast.txt").write_bytes(raw)
+    write_snapshot(OUT / "3-day-forecast.txt", raw)
     manifest["forecast_3day"] = {"source": "NOAA SWPC 3-day forecast issued 2024 May 11 0030 UTC (NCEI archive)"}
 
 
@@ -140,7 +143,7 @@ def build_kp(manifest: dict) -> None:
             if kpv < 0:
                 continue
             rows.append({"time_tag": iso(t, z=False), "Kp": kpv, "a_running": a_index, "station_count": None})
-    (OUT / "noaa-planetary-k-index.json").write_text(json.dumps(rows))
+    write_snapshot(OUT / "noaa-planetary-k-index.json", json.dumps(rows).encode())
     manifest["kp"] = {
         "source": "NOAA SWPC Daily Space Weather Indices (dayind.txt), Estimated Planetary K, NCEI archive",
         "rows": len(rows),
@@ -168,7 +171,7 @@ def build_xrays(manifest: dict) -> None:
             rows.append(
                 {"time_tag": iso(ts.replace(microsecond=0)), "satellite": 16, "flux": float(fx), "energy": "0.1-0.8nm"}
             )
-    (OUT / "xrays-7-day.json").write_text(json.dumps(rows))
+    write_snapshot(OUT / "xrays-7-day.json", json.dumps(rows).encode())
     peak = max(rows, key=lambda r: r["flux"])
     manifest["xrays"] = {
         "source": "GOES-16 XRS L2 1-minute science data (xrsf-l2-avg1m v2-2-2), NOAA NCEI",
@@ -210,7 +213,7 @@ def build_flares(manifest: dict) -> None:
                     "satellite": int(m["obs"][1:]),
                 }
             )
-    (OUT / "xray-flares-7-day.json").write_text(json.dumps(rows))
+    write_snapshot(OUT / "xray-flares-7-day.json", json.dumps(rows).encode())
     manifest["flares"] = {"source": "NOAA SWPC Solar Event Reports (events.txt) XRA lines, NCEI archive", "rows": len(rows)}
 
 
@@ -243,10 +246,10 @@ def build_wind(manifest: dict) -> None:
         if ts > ANCHOR - timedelta(days=1):
             wind_rt.append({"time_tag": iso(ts, z=False), "active": True, "source": "OMNI", "proton_speed": speed, "proton_density": dens, "proton_temperature": temp})
             mag_rt.append({"time_tag": iso(ts, z=False), "active": True, "source": "OMNI", "bt": bt, "bz_gsm": bz_gsm, "by_gsm": by_gsm, "bx_gsm": bx})
-    (OUT / "propagated-solar-wind.json").write_text(json.dumps(rows))
+    write_snapshot(OUT / "propagated-solar-wind.json", json.dumps(rows).encode())
     # live rtsw products are newest-first
-    (OUT / "rtsw_wind_1m.json").write_text(json.dumps(wind_rt[::-1]))
-    (OUT / "rtsw_mag_1m.json").write_text(json.dumps(mag_rt[::-1]))
+    write_snapshot(OUT / "rtsw_wind_1m.json", json.dumps(wind_rt[::-1]).encode())
+    write_snapshot(OUT / "rtsw_mag_1m.json", json.dumps(mag_rt[::-1]).encode())
     speeds = [r[1] for r in rows[1:] if r[1] is not None]
     bzs = [r[6] for r in rows[1:] if r[6] is not None]
     manifest["wind"] = {

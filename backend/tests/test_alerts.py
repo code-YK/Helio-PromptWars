@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 from app.alerts import parse_alert, parse_alerts
+from app.snapshots import read_snapshot
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 
@@ -55,7 +56,7 @@ def test_messy_inputs_do_not_crash():
 
 def test_real_payloads_parse_fully():
     for mode in ("samples", "demo"):
-        raw = json.loads((DATA / mode / "alerts.json").read_text())
+        raw = json.loads(read_snapshot(DATA / mode / "alerts.json"))
         out = parse_alerts(raw)
         assert len(out) == len(raw)
         assert all(a.issue_time for a in out)
@@ -63,5 +64,5 @@ def test_real_payloads_parse_fully():
 
 
 def test_demo_contains_g5():
-    out = parse_alerts(json.loads((DATA / "demo" / "alerts.json").read_text()))
+    out = parse_alerts(json.loads(read_snapshot(DATA / "demo" / "alerts.json")))
     assert any(a.noaa_scale and a.noaa_scale.scale == "G" and a.noaa_scale.level == 5 for a in out)
